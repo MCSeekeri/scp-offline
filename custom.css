@@ -22,3 +22,19 @@
 .side-block .menu-item:empty {
     display: none !important
 }
+/* Kiwix Desktop injects empty TOC anchors into headings; keep them from
+   inheriting the site's styled header title link rules. */
+#header h1 a[id^="kiwix-toc-"],
+#header h2 a[id^="kiwix-toc-"] {
+    display: block !important;
+    height: 0 !important;
+    max-height: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    line-height: 0 !important;
+    font-size: 0 !important;
+    overflow: hidden !important;
+    color: transparent !important;
+    background: none !important;
+    text-shadow: none !important
+}

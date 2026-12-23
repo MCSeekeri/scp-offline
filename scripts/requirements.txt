@@ -1,0 +1,2 @@
+warc2zim==2.4.0
+zimscraperlib==5.6.0

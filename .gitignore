@@ -1,0 +1,32 @@
+# Runtime data and local artifacts
+/data*/
+/crawls/
+/output/
+/spool*/
+/zim-go/
+*.log
+*.warc.gz
+*.warc
+*.warc.gz.open
+*.zim
+*.zim.*
+state.db
+
+# Local tooling / experiments
+__pycache__/
+*.py[cod]
+.venv/
+.env
+.env.*
+!.env.example
+/experiments/
+/offline-page.wikidot
+
+# Binaries and editor/OS files
+/scpcrawl
+/scprewrite
+.tmp/
+.done/
+.DS_Store
+.idea/
+.vscode/
