@@ -30,9 +30,10 @@ func main() {
 	tags := fs.String("tags", "_ftindex:yes;_category:other", "semicolon-separated tags")
 	scraper := fs.String("scraper", "scp-offline-go-rewrite", "ZIM scraper metadata")
 	customCSS := fs.Bool("custom-css", true, "inject custom.css link into HTML")
-	workers := fs.Int("workers", 12, "parallel rewrite workers")
+	workers := fs.Int("workers", 0, "parallel rewrite workers (0 = all CPUs)")
 	charsets := fs.String("charsets-to-try", "UTF-8,ISO-8859-1", "fallback charsets")
 	headerBytes := fs.Int("content-header-bytes-length", 1024, "bytes to scan for charset declaration")
+	deletedFile := fs.String("deleted-file", "", "optional override of deleted page URLs; default auto-discovers deleted-urls.txt in input dir or its parent")
 	if err := fs.Parse(os.Args[1:]); err != nil {
 		os.Exit(2)
 	}
@@ -66,6 +67,7 @@ func main() {
 		Workers:                  *workers,
 		CharsetsToTry:            cs,
 		ContentHeaderBytesLength: *headerBytes,
+		DeletedFile:              *deletedFile,
 	})
 	if err != nil {
 		if errors.Is(err, context.Canceled) {

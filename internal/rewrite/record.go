@@ -32,6 +32,7 @@ var allowedOverrideMimes = map[string]bool{
 	"image/jpeg":      true,
 	"image/gif":       true,
 	"image/webp":      true,
+	"image/avif":      true,
 }
 
 var encodingRe = regexp.MustCompile(`(?i)(charset|encoding)=(['"]?)((?:[a-zA-Z0-9_.\-]|&#[xX]?[0-9a-fA-F]+;|&(?:ndash|mdash|minus|hyphen|dash|horbar);)+)(['"]?)`)
@@ -66,6 +67,7 @@ type RewriteOptions struct {
 	ContentHeaderBytesLength int
 	CustomCSS                bool
 	NotifyModule             func(types.ZimPath)
+	Deleted                  map[types.ZimPath]struct{}
 }
 
 func declaredMIME(contentType string) string {
@@ -88,6 +90,12 @@ func sniffMIME(content []byte) string {
 	}
 	if n >= 12 && bytes.Equal(content[:4], []byte("RIFF")) && bytes.Equal(content[8:12], []byte("WEBP")) {
 		return "image/webp"
+	}
+	if n >= 12 && bytes.Equal(content[4:8], []byte("ftyp")) {
+		box := content[8:min(n, 32)]
+		if bytes.Contains(box, []byte("avif")) || bytes.Contains(box, []byte("avis")) {
+			return "image/avif"
+		}
 	}
 	if n >= 5 && bytes.HasPrefix(content, []byte("%PDF-")) {
 		return "application/pdf"

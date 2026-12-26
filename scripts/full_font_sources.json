@@ -1,0 +1,919 @@
+{
+  "version": 1,
+  "_keep": "Hand-maintained verified full-font downloads. Names are CSS/family names; add a source only after checking cmap coverage against the spool slices. Entries without slice_url_prefixes are kept for reference only and are not auto-downloaded.",
+  "fonts": [
+    {
+      "name": "ChillKai",
+      "url": "https://github.com/Warren2060/Chillkai/releases/download/v2.000/ChillKai.zip",
+      "sha256": "b2224fb5443ca933a5654f74c51b1c57724f9ee84e1fc5dbbd09a0201f3e86a8",
+      "archive": "zip",
+      "member": "ChillKai/ChillKai.ttf",
+      "format": "ttf",
+      "license": "OFL-1.1",
+      "slice_url_prefixes": [
+        "cdn.jsdelivr.net/gh/WinterholdPrime/webfont_ChillKai@main/Regular/"
+      ]
+    },
+    {
+      "name": "Dream Han Sans CN W4",
+      "url": "https://github.com/Pal3love/dream-han-cjk/releases/download/dream-3.03-sans-2.005-serif-2.003/DreamHanSansCN.zip",
+      "sha256": "3eb7783ea8f44fdb4a77737fd58eca80171e44890baf7be4e1cf832152366892",
+      "archive": "zip",
+      "member": "DreamHanSansCN-W4.ttf",
+      "format": "ttf",
+      "license": "OFL-1.1",
+      "slice_url_prefixes": [
+        "fontsapi.zeoseven.com/2243/main/"
+      ]
+    },
+    {
+      "name": "OPPO Sans 4.0",
+      "url": "https://openfs.oppomobile.com/open/oop/202412/05/0f155015fff7700fbbcef7fa2aad78dc.zip",
+      "sha256": "4a314ad9446d0ba86fde57f18dbe8b7376c32dd5cdf6e3c8119a5d1ccf934ba8",
+      "archive": "zip",
+      "member": "OPPO_Sans_4.0/OPPO Sans 4.0.ttf",
+      "format": "ttf",
+      "license": "OPPO license notice",
+      "slice_url_prefixes": [
+        "cdn.jsdelivr.net/gh/WinterholdPrime/webfont_sans@main/OppoSans4/",
+        "cdn.jsdelivr.net/gh/WinterholdPrime/CDN@main/OPPOSansVF_3500.woff2",
+        "cdn.jsdelivr.net/gh/WinterholdPrime/webfont_sans@main/OPPOSans_Punc_VF.woff2"
+      ]
+    },
+    {
+      "name": "OPPO Sans 4.0 TC",
+      "url": "https://openfs.oppomobile.com/open/oop/202512/11/506ab56048ab6e2b193fb1cd15443d0f.zip",
+      "sha256": "ea87fe590a426b6e6c12338be4b1d33fd2cae1cb1cdf5d8d7355000713b35b99",
+      "archive": "zip",
+      "member": "OPPO Sans 4.0 TC.ttf",
+      "format": "ttf",
+      "license": "OPPO license notice",
+      "slice_url_prefixes": []
+    },
+    {
+      "name": "Zhuque Fangsong (technical preview)",
+      "url": "https://github.com/TrionesType/zhuque/releases/download/v0.212/ZhuqueFangsong-v0.212.zip",
+      "sha256": "bb8b661a7643d2296a72d9d10530a00949419c4e527fb61783f73c2ba1a8c062",
+      "archive": "zip",
+      "member": "ZhuqueFangsong-Regular.ttf",
+      "format": "ttf",
+      "license": "OFL-1.1",
+      "slice_url_prefixes": [
+        "cdn.jsdelivr.net/gh/WinterholdPrime/webfont_fangsong@main/Zhuque/",
+        "fontsapi.zeoseven.com/7/main/"
+      ]
+    },
+    {
+      "name": "Acy",
+      "url": "https://github.com/lxfly2000/Acy-Font/releases/download/1.6/Acy-Font.7z",
+      "sha256": "2cc8bf5be0f06aa7a0e329bf9dd2d9181ce332cf0c4267c01057caf3a82f5d8c",
+      "archive": "7z",
+      "member": "Acy-Regular.otf",
+      "format": "otf",
+      "license": "OFL-1.1",
+      "slice_url_prefixes": [
+        "fontsapi.zeoseven.com/250/main/"
+      ]
+    },
+    {
+      "name": "寒蝉有机体",
+      "url": "https://github.com/Warren2060/ChillTanHei/releases/download/v1.00/ChillTanHei_v1.00.zip",
+      "sha256": "3bba8ae09c29f532239d5c638f3f1835fa24303688ebf401cfbdb3c4b8dbc314",
+      "archive": "zip",
+      "member": "ChillTanHei/ChillOrganic_Regular.otf",
+      "format": "otf",
+      "license": "OFL-1.1",
+      "slice_url_prefixes": [
+        "fontsapi.zeoseven.com/362/main/"
+      ]
+    },
+    {
+      "name": "寒蝉端黑宋Pro",
+      "url": "https://github.com/Warren2060/ChillDuanHeiSong/releases/download/v1.200/ChillDuanHeiSongPro_v1.2.zip",
+      "sha256": "a91a65365d186e2641b90d99df48dd07adf4c98790a73f8571f8e515a369ea1e",
+      "archive": "zip",
+      "member": "ChillDuanHeiSongPro_Regular.otf",
+      "format": "otf",
+      "license": "OFL-1.1",
+      "slice_url_prefixes": [
+        "fontsapi.zeoseven.com/366/main/"
+      ]
+    },
+    {
+      "name": "Kongyuan Sans R",
+      "url": "https://raw.githubusercontent.com/Miiiller/Kongyuan-Sans/main/Kongyuan%20Sans%20R.zip",
+      "sha256": "ef11fbca76f3ff3824dbe61904b22fb843970f803489c112220239e0798bf8d0",
+      "archive": "zip",
+      "member": "Kongyuan Sans R.otf",
+      "format": "otf",
+      "license": "OFL-1.1",
+      "slice_url_prefixes": [
+        "fontsapi.zeoseven.com/990/main/"
+      ]
+    },
+    {
+      "name": "Noto Serif CJK SC",
+      "url": "https://raw.githubusercontent.com/notofonts/noto-cjk/main/Serif/OTF/SimplifiedChinese/NotoSerifCJKsc-Regular.otf",
+      "sha256": "2a2eae2628df83556c54018c41e20fa532c1b862c5256ae8b3f23feb918d12ca",
+      "archive": null,
+      "member": null,
+      "format": "otf",
+      "license": "SIL OFL-1.1",
+      "slice_url_prefixes": [
+        "fontsapi.zeoseven.com/285/main/"
+      ]
+    },
+    {
+      "name": "XiangcuiChaoxisongW15",
+      "url": "https://raw.githubusercontent.com/Miiiller/Xiangcui-Chaoxisong/main/%E9%A6%99%E8%90%83%E6%BD%AE%E6%B1%90%E5%AE%8BW15.ttf",
+      "sha256": "e4161584d51390e2520dbd16593639747ec1033e320d8cd3df77ac903c931fa8",
+      "archive": null,
+      "member": null,
+      "format": "ttf",
+      "license": "OFL-1.1",
+      "slice_url_prefixes": [
+        "fontsapi.zeoseven.com/240/main/"
+      ]
+    },
+    {
+      "name": "寒蝉团圆体 Round",
+      "url": "https://github.com/Warren2060/ChillReunion/releases/download/v2.700/ChillReunion_v2.7.zip",
+      "sha256": "0381e1ab96b07c9c32214b052eb00c55f0805d71c08607aa51336a74e0ecb856",
+      "archive": "zip",
+      "member": "ChillReunion_v2.7/ChillReunion_Round.otf",
+      "format": "otf",
+      "license": "OFL-1.1",
+      "slice_url_prefixes": [
+        "fontsapi.zeoseven.com/66/main/"
+      ]
+    },
+    {
+      "name": "寒蝉半圆体",
+      "url": "https://github.com/Warren2060/ChillRound/releases/download/v1.805/ChillRoundM_v1.805.zip",
+      "sha256": "197018fdce5436fc99d8874d32c5b4702b2cc595006d2d341fb3542b6b5779bd",
+      "archive": "zip",
+      "member": "ChillRoundM_v1.805/ChillRoundM.ttf",
+      "format": "ttf",
+      "license": "OFL-1.1",
+      "slice_url_prefixes": [
+        "fontsapi.zeoseven.com/243/main/",
+        "cdn.jsdelivr.net/gh/WinterholdPrime/CDN@main/ChillRoundM_3500.woff2"
+      ]
+    },
+    {
+      "name": "851tegakizatsu",
+      "url": "http://pm85122.onamae.jp/851tegaki_zatsu_normal_0883.ttf",
+      "sha256": "e5290d6583e1aef725f07921aad69b9eaa83cf3408273cf840ff31842d118f0e",
+      "archive": null,
+      "member": null,
+      "format": "ttf",
+      "license": "851 font license",
+      "slice_url_prefixes": [
+        "fontsapi.zeoseven.com/61/main/"
+      ]
+    },
+    {
+      "name": "HanaMinA",
+      "url": "https://glyphwiki.org/hanazono/hanazono-20170904.zip",
+      "sha256": "571cd4a09ae7da0c642d640fc2442c050aa450ebb0587a95cdd097d41a9c9572",
+      "archive": "zip",
+      "member": "HanaMinA.ttf",
+      "format": "ttf",
+      "license": "GlyphWiki font license",
+      "slice_url_prefixes": [
+        "fontsapi.zeoseven.com/452/main/"
+      ]
+    },
+    {
+      "name": "TW-Kai",
+      "url": "https://data.cns11643.gov.tw/opendata/Fonts_Kai.zip",
+      "sha256": "c602f1518f496252184ffd38f3cc8dc0a2d50fef4815e9340edda71dd501920f",
+      "archive": "zip",
+      "member": "TW-Kai.ttf",
+      "format": "ttf",
+      "license": "CNS11643 open data",
+      "slice_url_prefixes": [
+        "fontsapi.zeoseven.com/36/main/"
+      ]
+    },
+    {
+      "name": "SoukouMincho",
+      "url": "https://raw.githubusercontent.com/wordshub/free-font/master/assets/font/%E6%97%A5%E6%96%87/%E8%A3%85%E7%94%B2%E6%98%8E%E6%9C%9D%E4%BD%93.ttf",
+      "sha256": "82c7d5fe924966c231adb4275d86ef0176390e755ccaaca9b3f3407516229657",
+      "archive": null,
+      "member": null,
+      "format": "ttf",
+      "license": "unverified/free-font mirror",
+      "slice_url_prefixes": [
+        "fontsapi.zeoseven.com/57/main/"
+      ]
+    },
+    {
+      "name": "youyou-yisong",
+      "url": "https://font.doany.cn/fonts/%E5%AE%8B%E4%BD%93/%E5%8F%88%E5%8F%88%E6%84%8F%E5%AE%8B.ttf.zip",
+      "sha256": "46326d7e268578638b368942e5b80673bfe01e9cba05b4ac56250c72745c299e",
+      "archive": "zip",
+      "member": "σÅêσÅêµäÅσ«ï.ttf",
+      "format": "ttf",
+      "license": "see upstream/source file",
+      "slice_url_prefixes": [
+        "fontsapi.zeoseven.com/615/main/"
+      ]
+    },
+    {
+      "name": "Dela Gothic One",
+      "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/delagothicone/DelaGothicOne-Regular.ttf",
+      "sha256": "4ff87a0965f1b0505e5a2c58424bc6ad3cff27e56a82f21c2fc9d6b0e3857ee2",
+      "archive": null,
+      "member": null,
+      "format": "ttf",
+      "license": "see upstream/source file",
+      "slice_url_prefixes": [
+        "fonts.bunny.net/dela-gothic-one/files/"
+      ]
+    },
+    {
+      "name": "jiangxizhuokai",
+      "url": "https://font.doany.cn/fonts/%E6%B1%9F%E8%A5%BF%E6%8B%99%E6%A5%B7.ttf.zip",
+      "sha256": "3946cdcaf4c3ac9b30edba56e327fa9595e2cebfda6eacda257e113b63b8434c",
+      "archive": "zip",
+      "member": "µ▒ƒΦÑ┐µïÖµÑ╖.ttf",
+      "format": "ttf",
+      "license": "see upstream/source file",
+      "slice_url_prefixes": [
+        "fontsapi.zeoseven.com/474/main/"
+      ]
+    },
+    {
+      "name": "NanoMyongWenFangSong",
+      "url": "https://font.doany.cn/fonts/G_Hansha2011/NanoMyongWenFangSong.ttf.zip",
+      "sha256": "5daf978d31d134b065175f6484011ace69647eab96ea33941d1e43916661877f",
+      "archive": "zip",
+      "member": "NanoMyongWenFangSong.ttf",
+      "format": "ttf",
+      "license": "see upstream/source file",
+      "slice_url_prefixes": [
+        "fontsapi.zeoseven.com/806/main/"
+      ]
+    },
+    {
+      "name": "huangkaihuaLawyerfont",
+      "url": "https://font.doany.cn/fonts/huangkaihuaLawyerfont.ttf.zip",
+      "sha256": "73008ab6e0b61673808f580d9d175fff5b2295028c05e076a4e8e0a588de95a5",
+      "archive": "zip",
+      "member": "huangkaihuaLawyerfont.ttf",
+      "format": "ttf",
+      "license": "see upstream/source file",
+      "slice_url_prefixes": [
+        "fontsapi.zeoseven.com/223/main/"
+      ]
+    },
+    {
+      "name": "JinzisheDezheng",
+      "url": "https://font.doany.cn/fonts/%E9%87%91%E5%AD%97%E7%A4%BE/JinzisheDezheng-Regular.zip",
+      "sha256": "4048c06c83f81275d5b15a27fcb92f2e573709b6a3bbfd633b84666eaa46fa21",
+      "archive": "zip",
+      "member": "JinzisheDezheng-Regular.otf",
+      "format": "otf",
+      "license": "see upstream/source file",
+      "slice_url_prefixes": [
+        "fontsapi.zeoseven.com/321/main/"
+      ]
+    },
+    {
+      "name": "HappyZcool-2016",
+      "url": "https://font.doany.cn/fonts/%E7%AB%99%E9%85%B7/%E7%AB%99%E9%85%B7%E5%BF%AB%E4%B9%90%E4%BD%93.zip",
+      "sha256": "4b5a8783d43433967a7d545f3027544d72d1e387e8111dab8707211aec89e9e4",
+      "archive": "zip",
+      "member": "ZCOOL - Kuaile/τ½ÖΘà╖σ┐½Σ╣ÉΣ╜ô2016Σ┐«Φ«óτëê.ttf",
+      "format": "ttf",
+      "license": "see upstream/source file",
+      "slice_url_prefixes": [
+        "fontsapi.zeoseven.com/47/main/"
+      ]
+    },
+    {
+      "name": "PangMenZhengDao-XiXian",
+      "url": "https://font.doany.cn/fonts/%E5%BA%9E%E9%97%A8%E6%AD%A3%E9%81%93/%E5%BA%9E%E9%97%A8%E6%AD%A3%E9%81%93%E7%BB%86%E7%BA%BF%E4%BD%93.zip",
+      "sha256": "19b88d9d2cf550a8404bf3e2180baa799f002466aed563ecf64e26215e6e367a",
+      "archive": "zip",
+      "member": "庞门正道细线体.ttf",
+      "format": "ttf",
+      "license": "see upstream/source file",
+      "slice_url_prefixes": [
+        "crimone.github.io/typefaces/xixianti/subsets/"
+      ]
+    },
+    {
+      "name": "AidianFengYaHeiChangTi",
+      "url": "https://font.doany.cn/fonts/%E7%88%B1%E7%82%B9/%E7%88%B1%E7%82%B9%E9%A3%8E%E9%9B%85%E9%BB%91%E9%95%BF%E4%BD%93.zip",
+      "sha256": "2e1bfb999b7b6af18626397cf204524ef5c356a9f398146916fbb4d3ca89330a",
+      "archive": "zip",
+      "member": "爱点风雅黑长体(商用免费).ttf",
+      "format": "ttf",
+      "license": "see upstream/source file",
+      "slice_url_prefixes": [
+        "fontsapi.zeoseven.com/647/main/"
+      ]
+    },
+    {
+      "name": "zcool-gdh",
+      "url": "https://font.doany.cn/fonts/%E7%AB%99%E9%85%B7/%E7%AB%99%E9%85%B7%E9%AB%98%E7%AB%AF%E9%BB%91%E4%BD%93.zip",
+      "sha256": "8ff48949e6c1b843e91b0601022f61d3a4c3470c1f1608fa3b8e9ac9646eedc6",
+      "archive": "zip",
+      "member": "ZCOOL - Gaoduanhei/τ½ÖΘà╖Θ½ÿτ½»Θ╗æ.ttf",
+      "format": "ttf",
+      "license": "see upstream/source file",
+      "slice_url_prefixes": [
+        "fontsapi.zeoseven.com/632/main/"
+      ]
+    },
+    {
+      "name": "Cherry Bomb One",
+      "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/cherrybombone/CherryBombOne-Regular.ttf",
+      "sha256": "9596c6793eb0335057d655b13751ce7ccb50ef0cd15cb52c58465fb62de2bb8f",
+      "archive": null,
+      "member": null,
+      "format": "ttf",
+      "license": "see upstream/source file",
+      "slice_url_prefixes": [
+        "fonts.bunny.net/cherry-bomb-one/files/"
+      ]
+    },
+    {
+      "name": "Taprom",
+      "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/taprom/Taprom-Regular.ttf",
+      "sha256": "d89c52e9ad32693ffbd8646e2770e331d83c310056badf32ce3b12b3e1b5b45a",
+      "archive": null,
+      "member": null,
+      "format": "ttf",
+      "license": "see upstream/source file",
+      "slice_url_prefixes": [
+        "fonts.bunny.net/taprom/files/"
+      ]
+    },
+    {
+      "name": "Borel",
+      "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/borel/Borel-Regular.ttf",
+      "sha256": "14ba894fe6b13f361c5beafab15048b90c4abbf282e3dbb477672462b323b3a8",
+      "archive": null,
+      "member": null,
+      "format": "ttf",
+      "license": "see upstream/source file",
+      "slice_url_prefixes": [
+        "fonts.bunny.net/borel/files/"
+      ]
+    },
+    {
+      "name": "Tilt Prism",
+      "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/tiltprism/TiltPrism%5BXROT%2CYROT%5D.ttf",
+      "sha256": "28e96351753e177dc6e097f7f089c6942cdf26416e861f4ab9d6ee0bc57c7515",
+      "archive": null,
+      "member": null,
+      "format": "ttf",
+      "license": "see upstream/source file",
+      "slice_url_prefixes": [
+        "cdn.fonts.coollabs.io/tilt-prism/normal/",
+        "fonts.bunny.net/tilt-prism/files/"
+      ]
+    },
+    {
+      "name": "Margarine",
+      "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/margarine/Margarine-Regular.ttf",
+      "sha256": "54043d3d857af45cfe40d243dfcf138bd45f7fb452364a70925989384198d7f3",
+      "archive": null,
+      "member": null,
+      "format": "ttf",
+      "license": "see upstream/source file",
+      "slice_url_prefixes": [
+        "fonts.bunny.net/margarine/files/"
+      ]
+    },
+    {
+      "name": "Saira Stencil One",
+      "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/sairastencilone/SairaStencilOne-Regular.ttf",
+      "sha256": "781496fdaf8e04cf6741b31025f6b4ba84f66021b097a8e0d85cbea2180cf223",
+      "archive": null,
+      "member": null,
+      "format": "ttf",
+      "license": "see upstream/source file",
+      "slice_url_prefixes": [
+        "fonts.bunny.net/saira-stencil-one/files/",
+        "fonts.gstatic.com/s/sairastencilone/v19/"
+      ]
+    },
+    {
+      "name": "Rajdhani",
+      "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/rajdhani/Rajdhani-Regular.ttf",
+      "sha256": "6e1fc228a8318251a6e569502ec57bac1e4656c582f92f59ccecc4688e039b98",
+      "archive": null,
+      "member": null,
+      "format": "ttf",
+      "license": "see upstream/source file",
+      "slice_url_prefixes": [
+        "fonts.gstatic.font.im/s/rajdhani/v17/"
+      ]
+    },
+    {
+      "name": "Andada Pro",
+      "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/andadapro/AndadaPro%5Bwght%5D.ttf",
+      "sha256": "4f378349c5e7a6c0e6d93ff3cba92a2ecf2217407a0b633ab6ac807c80ab20a3",
+      "archive": null,
+      "member": null,
+      "format": "ttf",
+      "license": "see upstream/source file",
+      "slice_url_prefixes": [
+        "fonts.bunny.net/andada-pro/files/"
+      ]
+    },
+    {
+      "name": "Sansita",
+      "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/sansita/Sansita-Regular.ttf",
+      "sha256": "1b25171a67a8fb26972f8bdabe31ed3ccd37db4ea8f7d817fc37d572024208ad",
+      "archive": null,
+      "member": null,
+      "format": "ttf",
+      "license": "see upstream/source file",
+      "slice_url_prefixes": [
+        "fonts.gstatic.com/s/sansita/v12/",
+        "fonts.bunny.net/sansita/files/"
+      ]
+    },
+    {
+      "name": "Berkshire Swash",
+      "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/berkshireswash/BerkshireSwash-Regular.ttf",
+      "sha256": "f0c80837dc6f32b89b10894a7e39295db4a00ab697cada682a3f5942c342fe00",
+      "archive": null,
+      "member": null,
+      "format": "ttf",
+      "license": "see upstream/source file",
+      "slice_url_prefixes": [
+        "fonts.gstatic.com/s/berkshireswash/v16/",
+        "fonts.gstatic.com/s/berkshireswash/v22/",
+        "fonts.bunny.net/berkshire-swash/files/"
+      ]
+    },
+    {
+      "name": "Bangers",
+      "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/bangers/Bangers-Regular.ttf",
+      "sha256": "4160a7311de9342674cce9160cde9fcbb30f48190397d86ff1b70b455af65824",
+      "archive": null,
+      "member": null,
+      "format": "ttf",
+      "license": "see upstream/source file",
+      "slice_url_prefixes": [
+        "fonts.gstatic.font.im/s/bangers/v25/",
+        "fonts.bunny.net/bangers/files/"
+      ]
+    },
+    {
+      "name": "Mea Culpa",
+      "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/meaculpa/MeaCulpa-Regular.ttf",
+      "sha256": "c5a293151793820d25ff10844f1418170ae755fa61d0a126cefa1e9b82f21ce5",
+      "archive": null,
+      "member": null,
+      "format": "ttf",
+      "license": "see upstream/source file",
+      "slice_url_prefixes": [
+        "cdn.fonts.coollabs.io/mea-culpa/normal/"
+      ]
+    },
+    {
+      "name": "Basic",
+      "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/basic/Basic-Regular.ttf",
+      "sha256": "077f7245f6459045495b1ca0493f2b426c421d2112d10b48a38ff8858a07397a",
+      "archive": null,
+      "member": null,
+      "format": "ttf",
+      "license": "see upstream/source file",
+      "slice_url_prefixes": [
+        "fonts.bunny.net/basic/files/",
+        "fonts.gstatic.com/s/basic/v18/"
+      ]
+    },
+    {
+      "name": "Bungee Hairline",
+      "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/bungeehairline/BungeeHairline-Regular.ttf",
+      "sha256": "fa720052780a73c9e8ba196bbb5332d361d366624f13f486beff125097fdbfb2",
+      "archive": null,
+      "member": null,
+      "format": "ttf",
+      "license": "see upstream/source file",
+      "slice_url_prefixes": [
+        "fonts.bunny.net/bungee-hairline/files/"
+      ]
+    },
+    {
+      "name": "Arbutus Slab",
+      "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/arbutusslab/ArbutusSlab-Regular.ttf",
+      "sha256": "f4f55a6e95aa0dcad40077d4b4e9f7d0269ed2ca448134917c97d59c474e511c",
+      "archive": null,
+      "member": null,
+      "format": "ttf",
+      "license": "see upstream/source file",
+      "slice_url_prefixes": [
+        "fonts.bunny.net/arbutus-slab/files/"
+      ]
+    },
+    {
+      "name": "Noto Sans Buginese",
+      "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/notosansbuginese/NotoSansBuginese-Regular.ttf",
+      "sha256": "af1ed02af9eff48e872c3fcf922ba72053b776c2f0d1a0d4cb36e57d5e3508b5",
+      "archive": null,
+      "member": null,
+      "format": "ttf",
+      "license": "see upstream/source file",
+      "slice_url_prefixes": [
+        "fonts.bunny.net/noto-sans-buginese/files/"
+      ]
+    },
+    {
+      "name": "Tenor Sans",
+      "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/tenorsans/TenorSans-Regular.ttf",
+      "sha256": "350c882fa9f19927ed108371691d393d5dc1c209edde8472cab8aa8013241366",
+      "archive": null,
+      "member": null,
+      "format": "ttf",
+      "license": "see upstream/source file",
+      "slice_url_prefixes": [
+        "fonts.gstatic.font.im/s/tenorsans/v21/"
+      ]
+    },
+    {
+      "name": "Bungee Inline",
+      "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/bungeeinline/BungeeInline-Regular.ttf",
+      "sha256": "5a07361627376971fa195e8500ec0fc5e0daf7df2f94ba8eb30d1b10ed7e0375",
+      "archive": null,
+      "member": null,
+      "format": "ttf",
+      "license": "see upstream/source file",
+      "slice_url_prefixes": [
+        "fonts.gstatic.font.im/s/bungeeinline/v19/"
+      ]
+    },
+    {
+      "name": "Faster One",
+      "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/fasterone/FasterOne-Regular.ttf",
+      "sha256": "382877a3a497c42bfeadfbb6e1b939d5b0f3f5cfd6c1a566c0c0d3d1f9b4bcb5",
+      "archive": null,
+      "member": null,
+      "format": "ttf",
+      "license": "see upstream/source file",
+      "slice_url_prefixes": [
+        "fonts.gstatic.font.im/s/fasterone/v20/"
+      ]
+    },
+    {
+      "name": "Kumar One",
+      "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/kumarone/KumarOne-Regular.ttf",
+      "sha256": "04d6479721639f0d00aa34cfaa18d940eacf84060b427433edb70100b6d01100",
+      "archive": null,
+      "member": null,
+      "format": "ttf",
+      "license": "see upstream/source file",
+      "slice_url_prefixes": [
+        "fonts.gstatic.com/s/kumarone/v25/",
+        "fonts.gstatic.font.im/s/kumarone/v25/"
+      ]
+    },
+    {
+      "name": "Sixtyfour Convergence",
+      "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/sixtyfourconvergence/SixtyfourConvergence[BLED,SCAN,XELA,YELA].ttf",
+      "sha256": "aa8c653e04d6211debe5f5d1b7e851a64345a61b2a3c0a5a295cddb0f1e71688",
+      "archive": null,
+      "member": null,
+      "format": "ttf",
+      "license": "see upstream/source file",
+      "slice_url_prefixes": [
+        "fonts.bunny.net/sixtyfour-convergence/files/"
+      ]
+    },
+    {
+      "name": "Unica One",
+      "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/unicaone/UnicaOne-Regular.ttf",
+      "sha256": "5d5861ae199cb69049e77e7cd08a8ffd6c14e90da19c8db8df0f4004ca93bd8f",
+      "archive": null,
+      "member": null,
+      "format": "ttf",
+      "license": "see upstream/source file",
+      "slice_url_prefixes": [
+        "fonts.gstatic.font.im/s/unicaone/v20/"
+      ]
+    },
+    {
+      "name": "Farro",
+      "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/farro/Farro-Regular.ttf",
+      "sha256": "eed5807e2779c1fba1a1627a1d34b0450e4fc6a87200522e2f3e3f617221c82b",
+      "archive": null,
+      "member": null,
+      "format": "ttf",
+      "license": "see upstream/source file",
+      "slice_url_prefixes": [
+        "cdn.fonts.coollabs.io/farro/normal/"
+      ]
+    },
+    {
+      "name": "Monoton",
+      "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/monoton/Monoton-Regular.ttf",
+      "sha256": "951c4cea65ffede784a7c9672feec5d329a7e1e12216c42d53ecf36c90d04dea",
+      "archive": null,
+      "member": null,
+      "format": "ttf",
+      "license": "see upstream/source file",
+      "slice_url_prefixes": [
+        "fonts.gstatic.font.im/s/monoton/v22/"
+      ]
+    },
+    {
+      "name": "Megrim",
+      "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/megrim/Megrim.ttf",
+      "sha256": "88d30544a63121ab021f4cf60f57257c81caaeddeeb2eb4d6ec1a600ae779cfd",
+      "archive": null,
+      "member": null,
+      "format": "ttf",
+      "license": "see upstream/source file",
+      "slice_url_prefixes": [
+        "fonts.gstatic.font.im/s/megrim/v18/"
+      ]
+    },
+    {
+      "name": "Herr Von Muellerhoff",
+      "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/herrvonmuellerhoff/HerrVonMuellerhoff-Regular.ttf",
+      "sha256": "ba8ac10807a79462b7c8265b2eebb8419e5017fdc1a5828b1a071d9e8478772e",
+      "archive": null,
+      "member": null,
+      "format": "ttf",
+      "license": "see upstream/source file",
+      "slice_url_prefixes": [
+        "fonts.gstatic.font.im/s/herrvonmuellerhoff/v23/"
+      ]
+    },
+    {
+      "name": "Julius Sans One",
+      "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/juliussansone/JuliusSansOne-Regular.ttf",
+      "sha256": "b540bcad9283f58955a8db82d8103b1fd356378f55ec764cdb20d9f5ae749f23",
+      "archive": null,
+      "member": null,
+      "format": "ttf",
+      "license": "see upstream/source file",
+      "slice_url_prefixes": [
+        "fonts.gstatic.font.im/s/juliussansone/v20/"
+      ]
+    },
+    {
+      "name": "Aguafina Script",
+      "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/aguafinascript/AguafinaScript-Regular.ttf",
+      "sha256": "55f65d84d86936d7aaadffa4c17873923fba26c078d42aa4e6e2f1be8bfb5f6e",
+      "archive": null,
+      "member": null,
+      "format": "ttf",
+      "license": "see upstream/source file",
+      "slice_url_prefixes": [
+        "fonts.gstatic.font.im/s/aguafinascript/v24/"
+      ]
+    },
+    {
+      "name": "Sarasa Gothic SC",
+      "url": "https://github.com/be5invis/Sarasa-Gothic/releases/download/v1.0.44/SarasaGothicSC-TTF-1.0.44.7z",
+      "sha256": "86c342ca526ec5b9ca8bd6ed95b97afecf2dfd4cf46d812d0067f76a1b6379ea",
+      "archive": "7z",
+      "member": "SarasaGothicSC-Regular.ttf",
+      "format": "ttf",
+      "license": "OFL-1.1",
+      "slice_url_prefixes": [
+        "fontsapi.zeoseven.com/161/main/"
+      ]
+    },
+    {
+      "name": "Sarasa UI SC",
+      "url": "https://github.com/be5invis/Sarasa-Gothic/releases/download/v1.0.44/SarasaUiSC-TTF-1.0.44.7z",
+      "sha256": "690fcaa6f872fcde520268c307cca6c37993223fadf6c9ff128bdb74c1fc92d2",
+      "archive": "7z",
+      "member": "SarasaUiSC-Regular.ttf",
+      "format": "ttf",
+      "license": "OFL-1.1",
+      "slice_url_prefixes": [
+        "fontsapi.zeoseven.com/214/main/"
+      ]
+    },
+    {
+      "name": "Judou Sans Hans",
+      "url": "https://github.com/JudouEco/JudouSans/releases/download/v3.0.0/JudouSans-TTF-Hans-Unhinted.zip",
+      "sha256": "cfde6118fe2280a3116f0c7b760c135220a5e93dcec3d36d0b3fe8225a6c31c2",
+      "archive": "zip",
+      "member": "JudouSansHans-Regular.ttf",
+      "format": "ttf",
+      "license": "OFL-1.1",
+      "slice_url_prefixes": [
+        "fontsapi.zeoseven.com/136/main/"
+      ]
+    },
+    {
+      "name": "云峰飞云体 (YFFYT)",
+      "url": "https://raw.githubusercontent.com/jaywcjlove/free-font/807cb5e0a3bc33a83e13f3080d2d301dc40b0c98/docs/fonts/%E4%BA%91%E5%B3%B0%E5%AD%97%E5%BA%93/%E4%BA%91%E5%B3%B0%E9%A3%9E%E4%BA%91%E4%BD%93.ttf",
+      "sha256": "26118f4c0af4ebe5aa71ee2d68284983031f0798693ba3829285685e641a1a5f",
+      "archive": null,
+      "member": null,
+      "format": "ttf",
+      "license": "see upstream/source file",
+      "slice_url_prefixes": [
+        "fontsapi.zeoseven.com/446/main/"
+      ]
+    },
+    {
+      "name": "寒蝉全圆体",
+      "url": "https://raw.githubusercontent.com/jaywcjlove/free-font/807cb5e0a3bc33a83e13f3080d2d301dc40b0c98/docs/fonts/%E5%AF%92%E8%9D%89%E5%AD%97%E5%9E%8B/%E5%AF%92%E8%9D%89%E5%9C%86%E4%BD%93.ttf",
+      "sha256": "7ccfc2cd0e971edeac7f65516df8db379f0f84d0d8ff79ee4dfe377956418d3b",
+      "archive": null,
+      "member": null,
+      "format": "ttf",
+      "license": "OFL-1.1",
+      "slice_url_prefixes": [
+        "cdn.jsdelivr.net/gh/WinterholdPrime/webfont_ChillRound@main/Regular/"
+      ]
+    },
+    {
+      "name": "寒蝉全圆体 Bold",
+      "url": "https://raw.githubusercontent.com/jaywcjlove/free-font/807cb5e0a3bc33a83e13f3080d2d301dc40b0c98/docs/fonts/%E5%AF%92%E8%9D%89%E5%AD%97%E5%9E%8B/%E5%AF%92%E8%9D%89%E5%9C%86%E4%BD%93Bold.ttf",
+      "sha256": "f2c4f9295d9d04a1eb6392ae3c51ecf2a9ffab355a45c6686eeec5eede3381ec",
+      "archive": null,
+      "member": null,
+      "format": "ttf",
+      "license": "OFL-1.1",
+      "slice_url_prefixes": [
+        "cdn.jsdelivr.net/gh/WinterholdPrime/webfont_ChillRound@main/Bold/"
+      ]
+    },
+    {
+      "name": "站酷庆科黄油体 (zcoolqingkehuangyouti)",
+      "url": "https://raw.githubusercontent.com/jaywcjlove/free-font/807cb5e0a3bc33a83e13f3080d2d301dc40b0c98/docs/fonts/%E7%AB%99%E9%85%B7%E5%AD%97%E4%BD%93%E7%B3%BB%E5%88%97/%E7%AB%99%E9%85%B7%E5%BA%86%E7%A7%91%E9%BB%84%E6%B2%B9%E4%BD%93.ttf",
+      "sha256": "0b23e5f227144c60cb604321ad036c98f4c6414ba9cc346766f09e5d3e02179d",
+      "archive": null,
+      "member": null,
+      "format": "ttf",
+      "license": "see upstream/source file",
+      "slice_url_prefixes": [
+        "crimone.github.io/typefaces/zcoolqingkehuangyouti-altered/"
+      ]
+    },
+    {
+      "name": "站酷文艺体 (zcoolwenyiti)",
+      "url": "https://raw.githubusercontent.com/jaywcjlove/free-font/807cb5e0a3bc33a83e13f3080d2d301dc40b0c98/docs/fonts/%E7%AB%99%E9%85%B7%E5%AD%97%E4%BD%93%E7%B3%BB%E5%88%97/%E7%AB%99%E9%85%B7%E6%96%87%E8%89%BA%E4%BD%93.ttf",
+      "sha256": "92f38e2c2cfbfe2760a26a4273c3505c1a1aec41aada725eeba416c15e131fbd",
+      "archive": null,
+      "member": null,
+      "format": "ttf",
+      "license": "see upstream/source file",
+      "slice_url_prefixes": [
+        "fontsapi.zeoseven.com/631/main/"
+      ]
+    },
+    {
+      "name": "站酷酷黑体 (ZCOOL_KuHei)",
+      "url": "https://raw.githubusercontent.com/jaywcjlove/free-font/807cb5e0a3bc33a83e13f3080d2d301dc40b0c98/docs/fonts/%E7%AB%99%E9%85%B7%E5%AD%97%E4%BD%93%E7%B3%BB%E5%88%97/%E7%AB%99%E9%85%B7%E9%85%B7%E9%BB%91%E4%BD%93.ttf",
+      "sha256": "e7f52420861444677dc8e1c4ad8ae96182277ffe351b9e08d198f967df0bb158",
+      "archive": null,
+      "member": null,
+      "format": "ttf",
+      "license": "see upstream/source file",
+      "slice_url_prefixes": [
+        "fontsapi.zeoseven.com/630/main/"
+      ]
+    },
+    {
+      "name": "BWCKKT",
+      "url": "https://raw.githubusercontent.com/Crimone/typefaces/8affe9c94c94ab9965f35413811dd9af8a375dc3/BaiWuChangKeKeTi/bwckkt.ttf",
+      "sha256": "f3f9f46cb3f06aabe1dfeb4a20c0b2242b738644c6f1f0e4cc8b18283c241b3e",
+      "archive": null,
+      "member": null,
+      "format": "ttf",
+      "license": "see upstream/source file",
+      "slice_url_prefixes": [
+        "crimone.github.io/typefaces/BaiWuChangKeKeTi/"
+      ]
+    },
+    {
+      "name": "CJ-gaodeguo-mh",
+      "url": "https://raw.githubusercontent.com/Crimone/typefaces/8affe9c94c94ab9965f35413811dd9af8a375dc3/CangJiGaoDeGuoMiaoHei/cjgdgmh.ttf",
+      "sha256": "4137226b7b566ecb060cae479f1447fe09527b05bc73dc8112f0db912c63c94a",
+      "archive": null,
+      "member": null,
+      "format": "ttf",
+      "license": "see upstream/source file",
+      "slice_url_prefixes": [
+        "crimone.github.io/typefaces/CangJiGaoDeGuoMiaoHei/"
+      ]
+    },
+    {
+      "name": "平方时光体",
+      "url": "https://raw.githubusercontent.com/dongyu23/xiguang/df107c8b4f8426323f1e27627279d39e8af2ab0d/app/assets/fonts/PingFangShiGuangTi.ttf",
+      "sha256": "5abe779a50487df5320fe88af7c39343aeaa089c9ab4b4083a21f96f37531ba1",
+      "archive": null,
+      "member": null,
+      "format": "ttf",
+      "license": "see upstream/source file",
+      "slice_url_prefixes": [
+        "fontsapi.zeoseven.com/156/main/"
+      ]
+    },
+    {
+      "name": "平方手书体",
+      "url": "https://raw.githubusercontent.com/oOzhuoxiaOo/zitie-desk-app/445e13ff6e6454de158019ade54b80a793412dae/src/assets/font/%E5%B9%B3%E6%96%B9%E6%89%8B%E4%B9%A6%E4%BD%93.ttf",
+      "sha256": "28efeb734d294246c902269418f6a85e5bf5c7a6baa7d2956d0277f9001b30a0",
+      "archive": null,
+      "member": null,
+      "format": "ttf",
+      "license": "see upstream/source file",
+      "slice_url_prefixes": [
+        "fontsapi.zeoseven.com/501/main/"
+      ]
+    },
+    {
+      "name": "平方三生体 (PING FANG SAN SHENG)",
+      "url": "https://raw.githubusercontent.com/SECTL/SecAgent-Markdown-Handdrawn-Plugin/7cedd50e07d304594d2a977403948b46777a1354/assets/PingFangSanShengTi-2.ttf",
+      "sha256": "1358c3d028f6f825c9bbcbc68113e411c747ee6f1c562dab3b5342c70abffbc1",
+      "archive": null,
+      "member": null,
+      "format": "ttf",
+      "license": "see upstream/source file",
+      "slice_url_prefixes": [
+        "fontsapi.zeoseven.com/510/main/"
+      ]
+    },
+    {
+      "name": "Empo Sans 1 Thin",
+      "url": "https://raw.githubusercontent.com/AlloyDome/Empo-Sans/f2900d3aaaf522f8115653290389aca23b277239/fonts/ttf/EMPOSANS1%5Bwght%5D.ttf",
+      "sha256": "91e5a9a6a6314d750aa140d7aed58aed798dd4dc17d79e9cc7ce265e48fea4f0",
+      "archive": null,
+      "member": null,
+      "format": "ttf",
+      "license": "OFL-1.1",
+      "slice_url_prefixes": [
+        "fontsapi.zeoseven.com/8/main/"
+      ]
+    },
+    {
+      "name": "LXGW Neo ZhiSong Screen",
+      "url": "https://github.com/lxgw/LxgwNeoXiZhi-Screen/releases/download/26.11.11/LXGWNeoZhiSongScreen.ttf",
+      "sha256": "a3820cf39ce6aad860088e7f127ab777acb4127bc06410a1b819f438fb7a5b63",
+      "archive": null,
+      "member": null,
+      "format": "ttf",
+      "license": "see upstream/source file",
+      "slice_url_prefixes": [
+        "cdn.jsdelivr.net/gh/WinterholdPrime/webfont_LXGWClearGothic@main/ZhiSongScreen/"
+      ]
+    },
+    {
+      "name": "Hangeuljaemin6.0 CN",
+      "url": "https://media.githubusercontent.com/media/aaronlee09-max/datatronics/13419fb816fb1a5fef1d05026b94355cf84bc392/fonts/Hangeuljaemin6CN-Regular.ttf",
+      "sha256": "53cab51772d5693553cdd15c9bec89d461b281e1b9b1d57182f0924826ca71d8",
+      "archive": null,
+      "member": null,
+      "format": "ttf",
+      "license": "see upstream/source file",
+      "slice_url_prefixes": [
+        "cdn.jsdelivr.net/gh/WinterholdPrime/webfont_fangsong@main/H6/"
+      ]
+    },
+    {
+      "name": "GenRyuMin JP B",
+      "url": "https://github.com/ButTaiwan/genryu-font/releases/download/v1.501/GenRyuMin.zip",
+      "sha256": "e0ddfef92cd319e829fb968a44ce17301e5b35a727824b3c03e3aa9d946e25cd",
+      "archive": "zip",
+      "member": "GenRyuMin-B.ttc",
+      "format": "ttc",
+      "font_number": 1,
+      "license": "OFL-1.1",
+      "slice_url_prefixes": [
+        "cdn.jsdelivr.net/gh/WinterholdPrime/webfont_GenRyuMin@main/Bold/"
+      ]
+    },
+    {
+      "name": "GenRyuMin JP M",
+      "url": "https://github.com/ButTaiwan/genryu-font/releases/download/v1.501/GenRyuMin.zip",
+      "sha256": "e0ddfef92cd319e829fb968a44ce17301e5b35a727824b3c03e3aa9d946e25cd",
+      "archive": "zip",
+      "member": "GenRyuMin-M.ttc",
+      "format": "ttc",
+      "font_number": 1,
+      "license": "OFL-1.1",
+      "slice_url_prefixes": [
+        "cdn.jsdelivr.net/gh/WinterholdPrime/webfont_GenRyuMin@main/Medium/"
+      ]
+    },
+    {
+      "name": "GenRyuMin JP R",
+      "url": "https://github.com/ButTaiwan/genryu-font/releases/download/v1.501/GenRyuMin.zip",
+      "sha256": "e0ddfef92cd319e829fb968a44ce17301e5b35a727824b3c03e3aa9d946e25cd",
+      "archive": "zip",
+      "member": "GenRyuMin-R.ttc",
+      "format": "ttc",
+      "font_number": 1,
+      "license": "OFL-1.1",
+      "slice_url_prefixes": [
+        "cdn.jsdelivr.net/gh/WinterholdPrime/webfont_GenRyuMin@main/Regular/"
+      ]
+    }
+  ]
+}

@@ -179,3 +179,51 @@ func TestFromHTMLAttachments(t *testing.T) {
 		t.Errorf("plain page link must not be treated as resource")
 	}
 }
+
+func TestFromHTMLSrcsetParsing(t *testing.T) {
+	page := "https://scp-wiki-cn.wikidot.com/scp-173"
+	html := `<html><body>` +
+		// Comma inside URL query must not split the candidate; 1x/2x order kept, duplicate deduplicated.
+		`<img srcset="https://cdn.example.net/a.jpg?x=1,2 480w, https://cdn.example.net/b.jpg 1x, https://cdn.example.net/b.jpg 2x">` +
+		// Empty fragments, stray commas and mixed whitespace (incl. tab/newline).
+		"<img data-srcset=\" , , https://cdn.example.net/c.png\t1x,, https://cdn.example.net/d.png\n2x ,\">" +
+		// URL terminated directly by a comma has no descriptor.
+		`<img data-lazy-srcset="https://cdn.example.net/e.jpg, https://cdn.example.net/f.jpg 1x">` +
+		`<picture><source srcset="https://cdn.example.net/g.avif?y=3,4 1x, https://cdn.example.net/h.avif 2x"></picture>` +
+		`<img data-srcset="https://cdn.example.net/i.jpg?x=1,2 1x">` +
+		// A data: candidate is skipped, but ordinary candidates in the same
+		// srcset must still be discovered.
+		`<img srcset="data:image/png;base64,AAAA 1x, https://cdn.example.net/after-data.jpg 2x">` +
+		`</body></html>`
+	gotList := FromHTML(page, []byte(html))
+	got := indexFound(gotList)
+	for _, u := range []string{
+		"https://cdn.example.net/a.jpg?x=1,2",
+		"https://cdn.example.net/b.jpg",
+		"https://cdn.example.net/c.png",
+		"https://cdn.example.net/d.png",
+		"https://cdn.example.net/e.jpg",
+		"https://cdn.example.net/f.jpg",
+		"https://cdn.example.net/g.avif?y=3,4",
+		"https://cdn.example.net/h.avif",
+		"https://cdn.example.net/i.jpg?x=1,2",
+		"https://cdn.example.net/after-data.jpg",
+	} {
+		if got[u] != model.KindImage {
+			t.Errorf("%s kind=%q want %q (all=%v)", u, got[u], model.KindImage, got)
+		}
+	}
+	// Duplicates (b.jpg at 1x and 2x) must be discovered once.
+	count := 0
+	for _, d := range gotList {
+		if d.URL == "https://cdn.example.net/b.jpg" {
+			count++
+		}
+	}
+	if count != 1 {
+		t.Errorf("b.jpg discovered %d times, want 1 (all=%v)", count, gotList)
+	}
+	if len(gotList) != 10 {
+		t.Errorf("got %d discovered, want 10 (%v)", len(gotList), gotList)
+	}
+}

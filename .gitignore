@@ -4,6 +4,7 @@
 /output/
 /spool*/
 /zim-go/
+/docs/
 *.log
 *.warc.gz
 *.warc

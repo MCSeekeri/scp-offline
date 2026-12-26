@@ -62,6 +62,7 @@ type Config struct {
 	RespectRobots        bool
 	RetryFailed          bool
 	RetrySkipped         bool
+	Incremental          bool
 	UserAgent            string
 	PageConcurrency      int
 	AssetConcurrency     int
@@ -185,6 +186,9 @@ type Crawler struct {
 
 	known   map[string]struct{}
 	knownMu sync.Mutex
+
+	sitemapLastMod map[string]time.Time
+	sitemapURLs    map[string]struct{}
 
 	hostMu   sync.Mutex
 	hostSems map[string]chan struct{}
@@ -456,14 +460,104 @@ func (c *Crawler) Run(ctx context.Context) error {
 	c.known = map[string]struct{}{}
 	c.hostSems = map[string]chan struct{}{}
 	c.robots = map[string]robotsEntry{}
+	c.sitemapLastMod = map[string]time.Time{}
+	c.sitemapURLs = map[string]struct{}{}
 
+	var seeds []string
+	if cfg.SeedURL != "" {
+		if cfg.Incremental {
+			writer.Close()
+			return fmt.Errorf("-incremental requires sitemap-based seeds (do not combine with -seed-url or -url-file)")
+		}
+		if _, ok := urlutil.Normalize(cfg.SeedURL); !ok {
+			writer.Close()
+			return fmt.Errorf("invalid -seed-url %q", cfg.SeedURL)
+		}
+		seeds = []string{cfg.SeedURL}
+		c.logf("using seed URL %s", cfg.SeedURL)
+	} else if cfg.URLFile != "" {
+		if cfg.Incremental {
+			writer.Close()
+			return fmt.Errorf("-incremental requires sitemap-based seeds (do not combine with -seed-url or -url-file)")
+		}
+		seeds, err = readURLFile(cfg.URLFile)
+		if err != nil {
+			writer.Close()
+			return err
+		}
+		c.logf("loaded %d URLs from %s", len(seeds), cfg.URLFile)
+	} else {
+		entries, lerr := sitemap.LoadEntries(ctx, c.metaClient, cfg.SitemapURL, cfg.UserAgent, cfg.IncludeThreads)
+		if lerr != nil {
+			writer.Close()
+			return fmt.Errorf("load sitemap: %w", lerr)
+		}
+		seeds = make([]string, 0, len(entries))
+		for _, e := range entries {
+			seeds = append(seeds, e.URL)
+			c.sitemapURLs[e.URL] = struct{}{}
+			if !e.LastMod.IsZero() {
+				c.sitemapLastMod[e.URL] = e.LastMod
+			}
+		}
+		c.logf("loaded %d unique URLs from sitemap %s (%d with lastmod)",
+			len(seeds), cfg.SitemapURL, len(c.sitemapLastMod))
+	}
+
+	now := time.Now().UTC()
 	var initialPages []pageSeed
 	var initialAssets []string
 	var resetItems []model.Item
+	var deleteCandidates []model.Item
+	incrementalChanges := 0
+	revivedPages := 0
 	if err := c.store.ForEach(func(it model.Item) error {
 		c.known[it.URL] = struct{}{}
+		if cfg.Incremental && it.Kind == model.KindPage {
+			_, inSitemap := c.sitemapURLs[it.URL]
+			if it.Status == model.StatusDeleted {
+				if !inSitemap {
+					return nil
+				}
+				// A previously deleted page reappeared in the sitemap.
+				it.Status = model.StatusPending
+				it.Attempts = 0
+				it.Error = ""
+				it.HTTPStatus = 0
+				it.UpdatedAt = now
+				it.InSitemap = true
+				if lm, ok := c.sitemapLastMod[it.URL]; ok {
+					it.SitemapLastMod = lm
+				}
+				resetItems = append(resetItems, it)
+				initialPages = append(initialPages, pageSeed{URL: it.URL, Depth: it.Depth})
+				revivedPages++
+				return nil
+			}
+			if it.Status == model.StatusDone && inSitemap {
+				if lm, ok := c.sitemapLastMod[it.URL]; ok && shouldRefetchIncremental(it, lm) {
+					it.Status = model.StatusPending
+					it.Attempts = 0
+					it.Error = ""
+					it.HTTPStatus = 0
+					it.UpdatedAt = now
+					it.SitemapLastMod = lm
+					it.InSitemap = true
+					resetItems = append(resetItems, it)
+					initialPages = append(initialPages, pageSeed{URL: it.URL, Depth: it.Depth})
+					incrementalChanges++
+					return nil
+				}
+			}
+			if it.Status == model.StatusDone && !inSitemap && !isDynamicNonSitemapPage(it.URL) {
+				// Absent from sitemap: confirm HTTP 404/410 before deleting, so
+				// live orphan pages are not lost.
+				deleteCandidates = append(deleteCandidates, it)
+				return nil
+			}
+		}
 		switch it.Status {
-		case model.StatusDone:
+		case model.StatusDone, model.StatusDeleted:
 			return nil
 		case model.StatusSkipped:
 			if !cfg.RetrySkipped {
@@ -473,7 +567,7 @@ func (c *Crawler) Run(ctx context.Context) error {
 			it.Error = ""
 			it.HTTPStatus = 0
 			it.Status = model.StatusPending
-			it.UpdatedAt = time.Now().UTC()
+			it.UpdatedAt = now
 			resetItems = append(resetItems, it)
 		case model.StatusFailed:
 			if !cfg.RetryFailed {
@@ -483,7 +577,7 @@ func (c *Crawler) Run(ctx context.Context) error {
 			it.Error = ""
 			it.HTTPStatus = 0
 			it.Status = model.StatusPending
-			it.UpdatedAt = time.Now().UTC()
+			it.UpdatedAt = now
 			resetItems = append(resetItems, it)
 		default:
 			if it.Status == "" {
@@ -506,32 +600,45 @@ func (c *Crawler) Run(ctx context.Context) error {
 			return fmt.Errorf("reset failed items: %w", err)
 		}
 	}
-
-	var seeds []string
-	if cfg.SeedURL != "" {
-		if _, ok := urlutil.Normalize(cfg.SeedURL); !ok {
-			writer.Close()
-			return fmt.Errorf("invalid -seed-url %q", cfg.SeedURL)
+	deletedPages := 0
+	if len(deleteCandidates) > 0 {
+		var delUpdates []model.Item
+		for _, it := range deleteCandidates {
+			if ctx.Err() != nil {
+				writer.Close()
+				return ctx.Err()
+			}
+			gone, perr := c.probeGone(ctx, it.URL)
+			if perr != nil {
+				c.logf("incremental: probe %s failed (kept): %v", it.URL, perr)
+				continue
+			}
+			if !gone {
+				c.logf("incremental: sitemap-missing page still live (kept): %s", it.URL)
+				continue
+			}
+			it.Status = model.StatusDeleted
+			it.Error = "removed from sitemap (HTTP 404/410)"
+			it.UpdatedAt = now
+			delUpdates = append(delUpdates, it)
+			c.logf("incremental: page deleted: %s", it.URL)
 		}
-		seeds = []string{cfg.SeedURL}
-		c.logf("using seed URL %s", cfg.SeedURL)
-	} else if cfg.URLFile != "" {
-		seeds, err = readURLFile(cfg.URLFile)
-		if err != nil {
+		if len(delUpdates) > 0 {
+			if err := c.store.PutMany(delUpdates); err != nil {
+				writer.Close()
+				return fmt.Errorf("save deleted items: %w", err)
+			}
+			deletedPages = len(delUpdates)
+		}
+	}
+	if cfg.Incremental {
+		c.logf("incremental: scheduled %d changed, revived %d, deleted %d page(s)", incrementalChanges, revivedPages, deletedPages)
+		if err := c.writeDeletedURLs(); err != nil {
 			writer.Close()
 			return err
 		}
-		c.logf("loaded %d URLs from %s", len(seeds), cfg.URLFile)
-	} else {
-		seeds, err = sitemap.Load(ctx, c.metaClient, cfg.SitemapURL, cfg.UserAgent, cfg.IncludeThreads)
-		if err != nil {
-			writer.Close()
-			return fmt.Errorf("load sitemap: %w", err)
-		}
-		c.logf("loaded %d unique URLs from sitemap %s", len(seeds), cfg.SitemapURL)
 	}
 
-	now := time.Now().UTC()
 	var newItems []model.Item
 	for _, raw := range seeds {
 		u, ok := urlutil.Normalize(raw)
@@ -542,7 +649,8 @@ func (c *Crawler) Run(ctx context.Context) error {
 			continue
 		}
 		c.known[u] = struct{}{}
-		it := model.Item{URL: u, Kind: model.KindPage, Status: model.StatusPending, UpdatedAt: now}
+		_, inSitemap := c.sitemapURLs[u]
+		it := model.Item{URL: u, Kind: model.KindPage, Status: model.StatusPending, UpdatedAt: now, SitemapLastMod: c.sitemapLastMod[u], InSitemap: inSitemap}
 		newItems = append(newItems, it)
 		initialPages = append(initialPages, pageSeed{URL: u, Depth: 0})
 	}
@@ -555,9 +663,9 @@ func (c *Crawler) Run(ctx context.Context) error {
 		}
 	}
 
-	c.logf("starting crawl: data=%s page_workers=%d asset_workers=%d page_rps=%.1f asset_rps=%.1f per_host=%d attempts=%d respect_robots=%v retry_failed=%v retry_skipped=%v google_fonts=%s seed=%q max_depth=%d pages_only=%v",
+	c.logf("starting crawl: data=%s page_workers=%d asset_workers=%d page_rps=%.1f asset_rps=%.1f per_host=%d attempts=%d respect_robots=%v retry_failed=%v retry_skipped=%v incremental=%v google_fonts=%s seed=%q max_depth=%d pages_only=%v",
 		cfg.DataDir, cfg.PageConcurrency, cfg.AssetConcurrency, cfg.PageRPS, cfg.AssetRPS,
-		cfg.AssetHostConcurrency, cfg.MaxAttempts, cfg.RespectRobots, cfg.RetryFailed, cfg.RetrySkipped, cfg.GoogleFonts,
+		cfg.AssetHostConcurrency, cfg.MaxAttempts, cfg.RespectRobots, cfg.RetryFailed, cfg.RetrySkipped, cfg.Incremental, cfg.GoogleFonts,
 		cfg.SeedURL, cfg.MaxDepth, cfg.PagesOnly)
 
 	c.pageQ = newURLQueue()
@@ -710,6 +818,81 @@ func (c *Crawler) worker(ctx context.Context, q *urlQueue) {
 	}
 }
 
+func shouldRefetchIncremental(it model.Item, sitemapLastMod time.Time) bool {
+	if it.Kind != model.KindPage || it.Status != model.StatusDone || sitemapLastMod.IsZero() {
+		return false
+	}
+	baseline := it.SitemapLastMod
+	if baseline.IsZero() {
+		// State written before sitemap lastmod tracking existed: the last
+		// successful fetch time is the safest available baseline.
+		baseline = it.UpdatedAt
+	}
+	return sitemapLastMod.After(baseline)
+}
+
+func isDynamicNonSitemapPage(rawURL string) bool {
+	if extract.IsOffsetURL(rawURL) {
+		return true
+	}
+	u, err := url.Parse(rawURL)
+	if err != nil {
+		return true
+	}
+	if u.RawQuery != "" {
+		return true
+	}
+	p := strings.ToLower(u.Path)
+	return strings.Contains(p, ":page-tags") || strings.Contains(p, "/system:") || strings.HasPrefix(p, "/system:")
+}
+
+func (c *Crawler) probeGone(ctx context.Context, rawURL string) (bool, error) {
+	pctx, cancel := context.WithTimeout(ctx, 25*time.Second)
+	defer cancel()
+	req, err := http.NewRequestWithContext(pctx, http.MethodGet, rawURL, nil)
+	if err != nil {
+		return false, err
+	}
+	req.Header.Set("User-Agent", c.cfg.UserAgent)
+	req.Header.Set("Accept", "text/html,application/xhtml+xml,*/*;q=0.8")
+	resp, err := c.metaClient.Do(req)
+	if err != nil {
+		return false, err
+	}
+	// Only the status is needed; do not download the 404 page body.
+	_, _ = io.Copy(io.Discard, io.LimitReader(resp.Body, 1024))
+	resp.Body.Close()
+	return resp.StatusCode == http.StatusNotFound || resp.StatusCode == http.StatusGone, nil
+}
+
+func (c *Crawler) writeDeletedURLs() error {
+	var urls []string
+	if err := c.store.ForEach(func(it model.Item) error {
+		if it.Kind == model.KindPage && it.Status == model.StatusDeleted {
+			urls = append(urls, it.URL)
+		}
+		return nil
+	}); err != nil {
+		return fmt.Errorf("list deleted pages: %w", err)
+	}
+	sort.Strings(urls)
+	var b strings.Builder
+	for _, u := range urls {
+		b.WriteString(u)
+		b.WriteByte('\n')
+	}
+	path := filepath.Join(c.cfg.DataDir, "deleted-urls.txt")
+	tmp := path + ".tmp"
+	if err := os.WriteFile(tmp, []byte(b.String()), 0o644); err != nil {
+		return fmt.Errorf("write %s: %w", path, err)
+	}
+	if err := os.Rename(tmp, path); err != nil {
+		_ = os.Remove(tmp)
+		return fmt.Errorf("rename %s: %w", path, err)
+	}
+	return nil
+}
+
 func (c *Crawler) markSkipped(ctx context.Context, it model.Item, reason string) {
 	if ctx.Err() != nil {
 		return
@@ -789,6 +972,12 @@ func (c *Crawler) handleItem(ctx context.Context, rawURL string) {
 	it.SHA256 = res.SHA256
 	it.Error = ""
 	it.UpdatedAt = time.Now().UTC()
+	if lm, ok := c.sitemapLastMod[rawURL]; ok {
+		it.SitemapLastMod = lm
+	}
+	if _, ok := c.sitemapURLs[rawURL]; ok {
+		it.InSitemap = true
+	}
 	if err := c.store.Put(it); err != nil {
 		c.fail(fmt.Errorf("store put done %s: %w", rawURL, err))
 		return

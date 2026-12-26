@@ -20,19 +20,51 @@ const maxSitemapBytes = 64 << 20
 
 type urlset struct {
 	URLs []struct {
-		Loc string `xml:"loc"`
+		Loc     string `xml:"loc"`
+		LastMod string `xml:"lastmod"`
 	} `xml:"url"`
 	Sitemaps []struct {
 		Loc string `xml:"loc"`
 	} `xml:"sitemap"`
 }
 
-// Load reads a sitemap or sitemap index, returning normalized unique URLs.
-// Thread sitemaps are skipped unless includeThreads is set; category sitemaps
-// are always skipped.
-func Load(ctx context.Context, client *http.Client, indexURL, userAgent string, includeThreads bool) ([]string, error) {
-	seen := map[string]struct{}{}
-	var out []string
+// Entry is one canonical sitemap URL and its optional lastmod timestamp.
+type Entry struct {
+	URL     string
+	LastMod time.Time
+}
+
+func parseLastMod(raw string) time.Time {
+	raw = strings.TrimSpace(raw)
+	if raw == "" {
+		return time.Time{}
+	}
+	for _, layout := range []string{time.RFC3339Nano, time.RFC3339, "2006-01-02T15:04:05Z0700"} {
+		if t, err := time.Parse(layout, raw); err == nil {
+			return t.UTC()
+		}
+	}
+	return time.Time{}
+}
+
+// LoadEntries reads a sitemap or sitemap index, returning normalized unique
+// URLs together with optional sitemap <lastmod> timestamps.
+func LoadEntries(ctx context.Context, client *http.Client, indexURL, userAgent string, includeThreads bool) ([]Entry, error) {
+	index := map[string]int{}
+	var out []Entry
+	add := func(raw string, lastMod time.Time) {
+		if raw == "" {
+			return
+		}
+		if i, ok := index[raw]; ok {
+			if lastMod.After(out[i].LastMod) {
+				out[i].LastMod = lastMod
+			}
+			return
+		}
+		index[raw] = len(out)
+		out = append(out, Entry{URL: raw, LastMod: lastMod})
+	}
 	var walk func(string, int) error
 	walk = func(u string, depth int) error {
 		if depth > 2 {
@@ -77,16 +109,27 @@ func Load(ctx context.Context, client *http.Client, indexURL, userAgent string, 
 			if !ok {
 				continue
 			}
-			if _, dup := seen[norm]; dup {
-				continue
-			}
-			seen[norm] = struct{}{}
-			out = append(out, norm)
+			add(norm, parseLastMod(entry.LastMod))
 		}
 		return nil
 	}
 	if err := walk(indexURL, 0); err != nil {
 		return nil, err
+	}
+	return out, nil
+}
+
+// Load reads a sitemap or sitemap index, returning normalized unique URLs.
+// Thread sitemaps are skipped unless includeThreads is set; category sitemaps
+// are always skipped.
+func Load(ctx context.Context, client *http.Client, indexURL, userAgent string, includeThreads bool) ([]string, error) {
+	entries, err := LoadEntries(ctx, client, indexURL, userAgent, includeThreads)
+	if err != nil {
+		return nil, err
+	}
+	out := make([]string, 0, len(entries))
+	for _, e := range entries {
+		out = append(out, e.URL)
 	}
 	return out, nil
 }

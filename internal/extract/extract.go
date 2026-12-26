@@ -88,17 +88,77 @@ func (c *collector) add(raw, hint string) {
 }
 
 func (c *collector) addSrcset(value, hint string) {
-	value = strings.TrimSpace(value)
-	if value == "" || strings.Contains(strings.ToLower(value), "data:") {
+	if strings.TrimSpace(value) == "" {
 		return
 	}
-	for _, part := range strings.Split(value, ",") {
-		fields := strings.Fields(strings.TrimSpace(part))
-		if len(fields) == 0 {
+	for _, cand := range parseSrcset(value) {
+		if strings.HasPrefix(strings.ToLower(strings.TrimSpace(cand.url)), "data:") {
 			continue
 		}
-		c.add(fields[0], hint)
+		c.add(cand.url, hint)
 	}
+}
+
+type srcsetCandidate struct {
+	url         string
+	descriptors []string
+}
+
+func isSrcsetWS(b byte) bool {
+	return b == ' ' || b == '\t' || b == '\n' || b == '\r' || b == '\f'
+}
+
+// parseSrcset scans a srcset value following the HTML parsing
+// algorithm: skip whitespace and commas, collect the URL up to
+// whitespace (commas inside the URL, e.g. "?x=1,2", are preserved;
+// trailing commas belong to the separator and are stripped), then
+// collect descriptor tokens up to the next comma or end of value.
+func parseSrcset(value string) []srcsetCandidate {
+	var out []srcsetCandidate
+	n := len(value)
+	i := 0
+	for i < n {
+		for i < n && (isSrcsetWS(value[i]) || value[i] == ',') {
+			i++
+		}
+		if i >= n {
+			break
+		}
+		start := i
+		for i < n && !isSrcsetWS(value[i]) {
+			i++
+		}
+		rawURL := value[start:i]
+		u := strings.TrimRight(rawURL, ",")
+		if u == "" {
+			continue
+		}
+		cand := srcsetCandidate{url: u}
+		if len(u) < len(rawURL) {
+			// URL was terminated by its trailing comma(s): no descriptors.
+			out = append(out, cand)
+			continue
+		}
+		for i < n {
+			for i < n && isSrcsetWS(value[i]) {
+				i++
+			}
+			if i >= n {
+				break
+			}
+			if value[i] == ',' {
+				i++
+				break
+			}
+			ds := i
+			for i < n && !isSrcsetWS(value[i]) && value[i] != ',' {
+				i++
+			}
+			cand.descriptors = append(cand.descriptors, value[ds:i])
+		}
+		out = append(out, cand)
+	}
+	return out
 }
 
 func (c *collector) addCSS(body string) {

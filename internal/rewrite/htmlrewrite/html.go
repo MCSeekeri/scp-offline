@@ -409,23 +409,17 @@ func (st *rewriteState) rewriteAttribute(tag string, a attr, attrs []attr) (attr
 		value = st.rewriteURL(value, tag != "a")
 	}
 
-	// rewrite_srcset_attribute: Python's split(",") then
-	// value.strip().split(" ", maxsplit=1) semantics (note: a literal
-	// space splits, tabs do not; an empty piece still rewrites "").
+	// rewrite_srcset_attribute: parse candidates per the HTML srcset
+	// algorithm (URLs may contain commas; trailing commas are
+	// separators), rewrite each URL with all=true, and preserve its
+	// descriptor tokens. Empty fragments produce no candidate.
 	if name == "srcset" && value != "" {
-		pieces := strings.Split(value, ",")
-		newPieces := make([]string, 0, len(pieces))
-		for _, piece := range pieces {
-			t := pyStrip(piece)
-			url := t
-			rest := ""
-			hasRest := false
-			if idx := strings.IndexByte(t, ' '); idx >= 0 {
-				url, rest, hasRest = t[:idx], t[idx+1:], true
-			}
-			newVal := st.rewriteURL(url, true)
-			if hasRest {
-				newVal += " " + rest
+		cands := parseSrcset(value)
+		newPieces := make([]string, 0, len(cands))
+		for _, cand := range cands {
+			newVal := st.rewriteURL(cand.url, true)
+			if len(cand.descriptors) > 0 {
+				newVal += " " + strings.Join(cand.descriptors, " ")
 			}
 			newPieces = append(newPieces, newVal)
 		}
@@ -470,6 +464,68 @@ func parseMetaRefresh(s string) (interval string, urlStr string, ok bool) {
 		semi++
 	}
 	return "", "", false
+}
+
+type srcsetCandidate struct {
+	url         string
+	descriptors []string
+}
+
+func isSrcsetWS(b byte) bool {
+	return b == ' ' || b == '\t' || b == '\n' || b == '\r' || b == '\f'
+}
+
+// parseSrcset scans a srcset value following the HTML parsing
+// algorithm: skip whitespace and commas, collect the URL up to
+// whitespace (commas inside the URL, e.g. "?x=1,2", are preserved;
+// trailing commas belong to the separator and are stripped), then
+// collect descriptor tokens up to the next comma or end of value.
+func parseSrcset(value string) []srcsetCandidate {
+	var out []srcsetCandidate
+	n := len(value)
+	i := 0
+	for i < n {
+		for i < n && (isSrcsetWS(value[i]) || value[i] == ',') {
+			i++
+		}
+		if i >= n {
+			break
+		}
+		start := i
+		for i < n && !isSrcsetWS(value[i]) {
+			i++
+		}
+		rawURL := value[start:i]
+		u := strings.TrimRight(rawURL, ",")
+		if u == "" {
+			continue
+		}
+		cand := srcsetCandidate{url: u}
+		if len(u) < len(rawURL) {
+			// URL was terminated by its trailing comma(s): no descriptors.
+			out = append(out, cand)
+			continue
+		}
+		for i < n {
+			for i < n && isSrcsetWS(value[i]) {
+				i++
+			}
+			if i >= n {
+				break
+			}
+			if value[i] == ',' {
+				i++
+				break
+			}
+			ds := i
+			for i < n && !isSrcsetWS(value[i]) && value[i] != ',' {
+				i++
+			}
+			cand.descriptors = append(cand.descriptors, value[ds:i])
+		}
+		out = append(out, cand)
+	}
+	return out
 }
 
 // ---------------------------------------------------------------------------

@@ -88,6 +88,7 @@ func runCrawl(args []string) error {
 	respectRobots := fs.Bool("respect-robots", false, "opt-in: respect robots.txt for wiki page URLs (default: ignored, no robots.txt requests)")
 	retryFailed := fs.Bool("retry-failed", false, "retry URLs that previously failed")
 	retrySkipped := fs.Bool("retry-skipped", false, "retry URLs that were previously skipped (e.g. changed robots/block policy)")
+	incremental := fs.Bool("incremental", false, "with sitemap: refetch pages whose <lastmod> is newer than the last crawl; new sitemap pages are still added")
 	userAgent := fs.String("ua", "", "User-Agent override")
 	pageConc := fs.Int("page-concurrency", 10, "page workers")
 	assetConc := fs.Int("asset-concurrency", 10, "asset workers")
@@ -127,6 +128,7 @@ func runCrawl(args []string) error {
 		RespectRobots:        *respectRobots,
 		RetryFailed:          *retryFailed,
 		RetrySkipped:         *retrySkipped,
+		Incremental:          *incremental,
 		UserAgent:            *userAgent,
 		PageConcurrency:      *pageConc,
 		AssetConcurrency:     *assetConc,
@@ -149,21 +151,26 @@ func runOptimize(args []string) error {
 	data := fs.String("data", "./data", "data directory")
 	inDir := fs.String("in", "", "input WARC directory (default <data>/warcs)")
 	outDir := fs.String("out", "", "output WARC directory (default <data>/zim-warcs)")
-	jobs := fs.Int("jobs", 0, "parallel WARC files (0 = auto: CPU count, max 12)")
+	jobs := fs.Int("jobs", 0, "parallel WARC files (0 = all CPUs)")
+	mediaThreads := fs.Int("media-threads", 0, "FFmpeg threads per media encode (0 = auto: CPUs / active WARC jobs)")
 	clean := fs.Bool("clean", false, "remove existing *.warc.gz in output dir first")
 	noTranscode := fs.Bool("no-transcode", false, "skip media transcoding (rewrite WARC only)")
 	minSavings := fs.Float64("min-savings", 0.02, "minimum size saving required to replace an original")
-	imageQ := fs.Int("image-quality", 80, "WebP quality (0-100)")
-	videoCodec := fs.String("video-codec", "hevc", "video codec: h264, hevc (default), or av1 (SVT-AV1)")
-	videoContainer := fs.String("video-container", "mp4", "video container: mp4 (default) or webm (webm requires -video-codec av1 and uses Opus audio)")
-	videoEncoder := fs.String("video-encoder", "auto", "video encoder: auto (NVENC if available, else software), software, or nvenc")
-	videoPreset := fs.String("video-preset", "", "encoder preset: x264/x265 name (default veryslow) or SVT-AV1 number 0-13 (default 4)")
+	imageQ := fs.Int("image-quality", 80, "image quality (0-100; WebP quality / AVIF CRF mapping)")
+	imageCodec := fs.String("image-codec", "auto", "image codec: auto (encode AVIF+WebP, pick smaller; default), avif, or webp")
+	imagePreset := fs.String("image-preset", "4", "AVIF speed preset 0-8 (0 slowest/smallest, 8 fastest); libaom cpu-used, fallback SVT preset")
+	audioCodec := fs.String("audio-codec", "opus", "audio codec for pure audio: opus (default) or aac")
+	videoCodec := fs.String("video-codec", "av1", "video codec: h264, hevc, or av1 (default, software SVT-AV1)")
+	videoContainer := fs.String("video-container", "", "video container: webm (default for av1, uses Opus) or mp4 (default for h264/hevc)")
+	videoEncoder := fs.String("video-encoder", "auto", "video encoder: auto (software SVT-AV1 for av1; NVENC if available for legacy codecs), software, or nvenc")
+	videoPreset := fs.String("video-preset", "", "encoder preset: x264/x265 name (default veryslow) or SVT-AV1 number 0-13 (default 3)")
 	videoCRF := fs.Int("video-crf", 28, "video CRF (x264/x265/SVT-AV1)")
 	videoMin := fs.Int64("video-min-bytes", 256<<10, "skip video transcode below this size")
 	maxMedia := fs.Int64("max-media-bytes", 2<<30, "skip transcode for media larger than this")
 	ffmpeg := fs.String("ffmpeg", "ffmpeg", "ffmpeg binary")
 	ffprobe := fs.String("ffprobe", "ffprobe", "ffprobe binary")
 	cwebp := fs.String("cwebp", "", "path to cwebp binary (default: auto-detect in PATH; falls back to ffmpeg if unavailable)")
+	avifenc := fs.String("avifenc", "", "path to avifenc binary (default: auto-detect in PATH) for animated AVIF")
 	if err := fs.Parse(args); err != nil {
 		return err
 	}
@@ -187,16 +194,21 @@ func runOptimize(args []string) error {
 			FFmpeg:         *ffmpeg,
 			FFprobe:        *ffprobe,
 			CWebP:          *cwebp,
+			AvifEnc:        *avifenc,
 			CacheDir:       filepath.Join(*data, "media-cache"),
 			Disabled:       *noTranscode,
 			MinSavings:     *minSavings,
 			ImageQuality:   *imageQ,
+			ImageCodec:     *imageCodec,
+			ImagePreset:    *imagePreset,
+			AudioCodec:     *audioCodec,
 			VideoCodec:     *videoCodec,
 			VideoContainer: *videoContainer,
 			VideoEncoder:   *videoEncoder,
 			VideoPreset:    *videoPreset,
 			VideoCRF:       *videoCRF,
 			VideoMinBytes:  *videoMin,
+			Threads:        *mediaThreads,
 		},
 	})
 }

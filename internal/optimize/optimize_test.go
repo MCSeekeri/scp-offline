@@ -114,7 +114,7 @@ func TestRunConvertsMediaAndKeepsHTML(t *testing.T) {
 		Jobs:          1,
 		MaxMediaBytes: 1 << 20,
 		Logger:        log.New(io.Discard, "", 0),
-		Media:         media.Config{CacheDir: t.TempDir()},
+		Media:         media.Config{CacheDir: t.TempDir(), ImageCodec: "avif"},
 	}
 	if err := Run(context.Background(), cfg); err != nil {
 		t.Fatal(err)
@@ -204,8 +204,8 @@ func TestRunConvertsMediaAndKeepsHTML(t *testing.T) {
 	if responses != 2 {
 		t.Fatalf("expected 2 responses, got %d", responses)
 	}
-	if ct := seen["https://example.test/img.png"]; ct != "image/webp" {
-		t.Fatalf("image content-type = %q, want image/webp", ct)
+	if ct := seen["https://example.test/img.png"]; ct != "image/avif" {
+		t.Fatalf("image content-type = %q, want image/avif", ct)
 	}
 	if ct := seen["https://example.test/"]; !strings.HasPrefix(ct, "text/html") {
 		t.Fatalf("html content-type = %q", ct)

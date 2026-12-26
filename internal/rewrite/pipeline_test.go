@@ -129,6 +129,84 @@ func TestCanStreamNonHTML(t *testing.T) {
 	}
 }
 
+func TestListWARCFilesNewestFirst(t *testing.T) {
+	dir := t.TempDir()
+	for _, name := range []string{"scp-20261221101342-0001-a.warc.gz", "scp-20261223110634-0001-a.warc.gz", "scp-20261222101342-0001-a.warc.gz"} {
+		if err := os.WriteFile(filepath.Join(dir, name), []byte("x"), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	files, err := listWARCFiles([]string{dir})
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := []string{"scp-20261223110634-0001-a.warc.gz", "scp-20261222101342-0001-a.warc.gz", "scp-20261221101342-0001-a.warc.gz"}
+	if len(files) != len(want) {
+		t.Fatalf("files = %v", files)
+	}
+	for i := range want {
+		if filepath.Base(files[i]) != want[i] {
+			t.Fatalf("files[%d] = %s, want %s (all=%v)", i, filepath.Base(files[i]), want[i], files)
+		}
+	}
+}
+
+func TestAutoDiscoverDeletedFile(t *testing.T) {
+	root := t.TempDir()
+	warcDir := filepath.Join(root, "zim-warcs")
+	if err := os.MkdirAll(warcDir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(root, "deleted-urls.txt"), []byte("https://scp-wiki-cn.wikidot.com/scp-cn-4809\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if got := discoverDeletedFiles([]string{warcDir}); len(got) != 1 || got[0] != filepath.Join(root, "deleted-urls.txt") {
+		t.Fatalf("discoverDeletedFiles(dir) = %v", got)
+	}
+	warc := filepath.Join(warcDir, "opt-x-0001.warc.gz")
+	if err := os.WriteFile(warc, []byte("x"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if got := discoverDeletedFiles([]string{warc}); len(got) != 1 || got[0] != filepath.Join(root, "deleted-urls.txt") {
+		t.Fatalf("discoverDeletedFiles(file) = %v", got)
+	}
+	got, err := loadDeletedFromInputs([]string{warcDir})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(got) != 1 {
+		t.Fatalf("auto deleted paths = %v", got)
+	}
+	// No tombstone anywhere: nil, no error.
+	if got, err := loadDeletedFromInputs([]string{t.TempDir()}); err != nil || got != nil {
+		t.Fatalf("no tombstone: got=%v err=%v", got, err)
+	}
+}
+
+func TestLoadDeletedPaths(t *testing.T) {
+	dir := t.TempDir()
+	p := filepath.Join(dir, "deleted.txt")
+	if err := os.WriteFile(p, []byte("\n# comment\nhttps://scp-wiki-cn.wikidot.com/scp-cn-4809\nhttps://scp-wiki-cn.wikidot.com/scp-l371#frag\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	got, err := loadDeletedPaths(p)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(got) != 2 {
+		t.Fatalf("got %d deleted paths: %v", len(got), got)
+	}
+	if _, err := loadDeletedPaths(filepath.Join(dir, "missing")); err == nil {
+		t.Fatal("missing deleted file must error")
+	}
+	if err := os.WriteFile(p, []byte("not a URL\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := loadDeletedPaths(p); err == nil {
+		t.Fatal("invalid URL in deleted file must error")
+	}
+}
+
 func TestNewSpoolWriterRefusesNonSpoolDirectory(t *testing.T) {
 	dir := t.TempDir()
 	marker := filepath.Join(dir, "keep.txt")

@@ -19,7 +19,7 @@ var fontExts = map[string]bool{
 }
 
 var videoExts = map[string]bool{
-	".mp4": true, ".m4v": true, ".webm": true, ".mov": true, ".ogv": true,
+	".mp4": true, ".m4v": true, ".webm": true, ".mov": true, ".ogv": true, ".mkv": true,
 }
 
 var audioExts = map[string]bool{
@@ -56,6 +56,11 @@ func Normalize(raw string) (string, bool) {
 	u.Scheme = scheme
 	u.Host = host
 	u.Fragment = ""
+	if u.RawQuery == "" {
+		// "https://host/path?" and "https://host/path" are the same resource;
+		// drop the dangling '?' so dedup has one canonical form.
+		u.ForceQuery = false
+	}
 	if u.Path == "" {
 		u.Path = "/"
 	}

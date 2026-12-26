@@ -19,6 +19,11 @@ package htmlrewrite
 //   - Python's JsRewriter.rewrite(value) for on* attributes
 //     auto-detects module/strict mode; the Go JSRewriter interface only
 //     takes an explicit isModule, so on* attributes pass false.
+//   - srcset attributes are parsed with the HTML srcset algorithm
+//     (URLs may contain commas, tabs separate descriptors, empty
+//     fragments are dropped) instead of Python's split(",") /
+//     split(" ", maxsplit=1); descriptor tokens are preserved but
+//     whitespace between tokens is normalised.
 
 import (
 	"errors"
@@ -313,9 +318,9 @@ func TestRewriteTable(t *testing.T) {
 			wantOut: `<div a="1" a="2" href="[x|all=true|base=NIL]" href="[y|all=true|base=NIL]" __wb_orig_href="x"></div>`,
 		},
 		{
-			name:    "srcset descriptors and empty piece",
+			name:    "srcset descriptors and empty fragments dropped",
 			input:   `<img srcset="a.jpg 1x, b.jpg 2x,,c.jpg">`,
-			wantOut: `<img srcset="[a.jpg|all=true|base=NIL] 1x, [b.jpg|all=true|base=NIL] 2x, [|all=true|base=NIL], [c.jpg|all=true|base=NIL]">`,
+			wantOut: `<img srcset="[a.jpg|all=true|base=NIL] 1x, [b.jpg|all=true|base=NIL] 2x, [c.jpg|all=true|base=NIL]">`,
 		},
 		{
 			name:    "wb_orig order is src then href",
@@ -535,14 +540,75 @@ func TestRewriteTable(t *testing.T) {
 
 func TestSrcsetSpaceSemantics(t *testing.T) {
 	h := newHarness("", "")
-	// Python: piece.strip().split(" ", maxsplit=1) — a literal space is
-	// the only separator, so a tab stays inside the URL token, and a
-	// second space becomes part of the descriptor remainder.
+	// HTML srcset parsing: any ASCII whitespace (space/tab) separates
+	// URL from descriptors; runs of whitespace are normalised to one
+	// separator space in the output.
 	input := "<img srcset=\"a.jpg  480w, b.jpg\t2x\">"
 	_, out := h.run(t, input)
-	want := "<img srcset=\"[a.jpg|all=true|base=NIL]  480w, [b.jpg\t2x|all=true|base=NIL]\">"
+	want := "<img srcset=\"[a.jpg|all=true|base=NIL] 480w, [b.jpg|all=true|base=NIL] 2x\">"
 	if out != want {
 		t.Errorf("out = %q, want %q", out, want)
+	}
+}
+
+func TestSrcsetCommaURLAndDescriptors(t *testing.T) {
+	cases := []struct{ name, input, want string }{
+		{
+			name:  "comma inside URL query preserved",
+			input: `<img srcset="a.jpg?x=1,2 480w, b.jpg 2x">`,
+			want:  `<img srcset="[a.jpg?x=1,2|all=true|base=NIL] 480w, [b.jpg|all=true|base=NIL] 2x">`,
+		},
+		{
+			name:  "URL directly terminated by comma has no descriptor",
+			input: `<img srcset="a.jpg, b.jpg 1x">`,
+			want:  `<img srcset="[a.jpg|all=true|base=NIL], [b.jpg|all=true|base=NIL] 1x">`,
+		},
+		{
+			name:  "comma URL directly terminated by comma",
+			input: `<img srcset="a.jpg?x=1,2, b.jpg 1x">`,
+			want:  `<img srcset="[a.jpg?x=1,2|all=true|base=NIL], [b.jpg|all=true|base=NIL] 1x">`,
+		},
+		{
+			name:  "multiple descriptors preserved in order",
+			input: `<img srcset="a.jpg 480w 2x, b.jpg 1x 600w">`,
+			want:  `<img srcset="[a.jpg|all=true|base=NIL] 480w 2x, [b.jpg|all=true|base=NIL] 1x 600w">`,
+		},
+		{
+			name:  "descriptor directly followed by comma",
+			input: `<img srcset="a.jpg 480w,b.jpg 600w">`,
+			want:  `<img srcset="[a.jpg|all=true|base=NIL] 480w, [b.jpg|all=true|base=NIL] 600w">`,
+		},
+		{
+			name:  "empty fragments and stray whitespace dropped",
+			input: "<img srcset=\"  , a.jpg\n1x,, b.jpg\t480w , \">",
+			want:  `<img srcset="[a.jpg|all=true|base=NIL] 1x, [b.jpg|all=true|base=NIL] 480w">`,
+		},
+		{
+			name:  "only commas and whitespace yields empty srcset",
+			input: `<img srcset=" , ,">`,
+			want:  `<img srcset="">`,
+		},
+		{
+			name:  "1x 2x candidates keep order and descriptors",
+			input: `<img srcset="b.jpg 2x, a.jpg 1x">`,
+			want:  `<img srcset="[b.jpg|all=true|base=NIL] 2x, [a.jpg|all=true|base=NIL] 1x">`,
+		},
+		{
+			// Only the literal srcset attribute is rewritten; data-srcset
+			// is left untouched, matching prior behaviour.
+			name:  "data-srcset untouched",
+			input: `<img data-srcset="a.jpg?x=1,2 1x" srcset="b.jpg 1x">`,
+			want:  `<img data-srcset="a.jpg?x=1,2 1x" srcset="[b.jpg|all=true|base=NIL] 1x">`,
+		},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			h := newHarness("", "")
+			_, out := h.run(t, tc.input)
+			if out != tc.want {
+				t.Errorf("out =\n%q\nwant\n%q", out, tc.want)
+			}
+		})
 	}
 }
 

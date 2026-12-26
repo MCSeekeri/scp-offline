@@ -26,4 +26,8 @@ func TestNormalizeWikidotWWW(t *testing.T) {
 	if !ok || got != "https://www.wikidot.com/avatar.php" {
 		t.Fatalf("wikidot service host changed: %q", got)
 	}
+	got, ok = Normalize("HTTPS://SCP-WIKI-CN.WIKIDOT.COM:443/scp-173/?#frag")
+	if !ok || got != "https://scp-wiki-cn.wikidot.com/scp-173/" {
+		t.Fatalf("query/fragment/default-port normalization failed: %q", got)
+	}
 }

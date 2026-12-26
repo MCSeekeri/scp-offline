@@ -44,6 +44,57 @@ func tinyPNG(t *testing.T) []byte {
 	return buf.Bytes()
 }
 
+func TestShouldRefetchIncremental(t *testing.T) {
+	now := time.Date(2026, 12, 23, 12, 0, 0, 0, time.UTC)
+	done := model.Item{Kind: model.KindPage, Status: model.StatusDone, UpdatedAt: now}
+	if !shouldRefetchIncremental(done, now.Add(time.Second)) {
+		t.Fatal("newer sitemap lastmod must schedule refetch when state has no stored lastmod")
+	}
+	if shouldRefetchIncremental(done, now) || shouldRefetchIncremental(done, now.Add(-time.Second)) {
+		t.Fatal("same/older sitemap lastmod must not schedule refetch")
+	}
+	withLast := done
+	withLast.UpdatedAt = now.Add(-time.Hour)
+	withLast.SitemapLastMod = now
+	if shouldRefetchIncremental(withLast, now) {
+		t.Fatal("stored sitemap lastmod must be used instead of fetch time")
+	}
+	if !shouldRefetchIncremental(withLast, now.Add(time.Second)) {
+		t.Fatal("newer lastmod than stored lastmod must schedule refetch")
+	}
+	if shouldRefetchIncremental(model.Item{Kind: model.KindAsset, Status: model.StatusDone, UpdatedAt: now}, now.Add(time.Hour)) {
+		t.Fatal("assets are not scheduled by sitemap lastmod")
+	}
+	if shouldRefetchIncremental(model.Item{Kind: model.KindPage, Status: model.StatusFailed, UpdatedAt: now}, now.Add(time.Hour)) {
+		t.Fatal("only done pages are scheduled by incremental mode")
+	}
+	if shouldRefetchIncremental(done, time.Time{}) {
+		t.Fatal("missing sitemap lastmod must not schedule refetch")
+	}
+}
+
+func TestIncrementalDynamicPageClassification(t *testing.T) {
+	dynamic := []string{
+		"https://scp-wiki-cn.wikidot.com/scp-173/offset/1",
+		"https://scp-wiki-cn.wikidot.com/SCP-9341/clearance_offset/2/page_offset/11",
+		"https://scp-wiki-cn.wikidot.com/system:page-tags/tag/%E4%B8%AD%E5%BF%83",
+		"https://scp-wiki-cn.wikidot.com/scp-173?action=history",
+	}
+	for _, u := range dynamic {
+		if !isDynamicNonSitemapPage(u) {
+			t.Errorf("%s should be treated as dynamic", u)
+		}
+	}
+	for _, u := range []string{
+		"https://scp-wiki-cn.wikidot.com/scp-1444-exploration-log-1",
+		"https://scp-wiki-cn.wikidot.com/scp-cn-4809",
+	} {
+		if isDynamicNonSitemapPage(u) {
+			t.Errorf("%s should be candidate for live 404 probe", u)
+		}
+	}
+}
+
 func TestCrawlEndToEndLocal(t *testing.T) {
 	pngData := tinyPNG(t)
 

@@ -78,7 +78,7 @@ func Run(ctx context.Context, cfg Config) error {
 		cfg.OutDir = filepath.Join(cfg.DataDir, "zim-warcs")
 	}
 	if cfg.Jobs <= 0 {
-		cfg.Jobs = min(12, max(1, runtime.NumCPU()))
+		cfg.Jobs = max(1, runtime.NumCPU())
 	}
 	if cfg.MaxMediaBytes <= 0 {
 		cfg.MaxMediaBytes = 2 << 30
@@ -158,12 +158,16 @@ func Run(ctx context.Context, cfg Config) error {
 	if err := os.MkdirAll(filepath.Join(cfg.Media.CacheDir, "tmp"), 0o755); err != nil {
 		return err
 	}
+	activeJobs := max(1, min(cfg.Jobs, len(pending)))
+	if cfg.Media.Threads <= 0 {
+		cfg.Media.Threads = max(1, runtime.NumCPU()/activeJobs)
+	}
 	svc, err := media.New(cfg.Media)
 	if err != nil {
 		return err
 	}
-	cfg.Logger.Printf("optimize: %d input warc(s) (%d already done, %d pending), jobs=%d, out=%s, media=%s",
-		len(files), skipped, len(pending), cfg.Jobs, cfg.OutDir, cfg.Media.CacheDir)
+	cfg.Logger.Printf("optimize: %d input warc(s) (%d already done, %d pending), jobs=%d, media_threads=%d, out=%s, media=%s",
+		len(files), skipped, len(pending), cfg.Jobs, cfg.Media.Threads, cfg.OutDir, cfg.Media.CacheDir)
 
 	runCtx, cancel := context.WithCancel(ctx)
 	defer cancel()

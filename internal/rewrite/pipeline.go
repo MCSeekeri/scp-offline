@@ -16,6 +16,7 @@ import (
 	"net/url"
 	"os"
 	"path/filepath"
+	"runtime"
 	"sort"
 	"strings"
 	"sync"
@@ -80,6 +81,8 @@ type PipelineOptions struct {
 	Workers                  int
 	CharsetsToTry            []string
 	ContentHeaderBytesLength int
+	DeletedFile              string
+	deleted                  map[types.ZimPath]struct{}
 }
 
 type gatherResult struct {
@@ -129,9 +132,82 @@ func listWARCFiles(inputs []string) ([]string, error) {
 		}
 	}
 	sort.Slice(files, func(i, j int) bool {
-		return filepath.Base(files[i]) < filepath.Base(files[j])
+		// Newest capture first: duplicate URLs are resolved first-wins by the
+		// spool writer, so incremental updates must precede old WARCs.
+		return filepath.Base(files[i]) > filepath.Base(files[j])
 	})
 	return files, nil
+}
+
+func discoverDeletedFiles(inputs []string) []string {
+	seen := map[string]bool{}
+	var out []string
+	add := func(dir string) {
+		p := filepath.Join(dir, "deleted-urls.txt")
+		if seen[p] {
+			return
+		}
+		st, err := os.Stat(p)
+		if err != nil || st.IsDir() {
+			return
+		}
+		seen[p] = true
+		out = append(out, p)
+	}
+	for _, in := range inputs {
+		st, err := os.Stat(in)
+		if err != nil {
+			continue
+		}
+		dir := in
+		if !st.IsDir() {
+			dir = filepath.Dir(dir)
+		}
+		add(dir)
+		if parent := filepath.Dir(dir); parent != dir {
+			add(parent)
+		}
+	}
+	sort.Strings(out)
+	return out
+}
+
+func loadDeletedFromInputs(inputs []string) (map[types.ZimPath]struct{}, error) {
+	files := discoverDeletedFiles(inputs)
+	if len(files) == 0 {
+		return nil, nil
+	}
+	out := map[types.ZimPath]struct{}{}
+	for _, f := range files {
+		part, err := loadDeletedPaths(f)
+		if err != nil {
+			return nil, err
+		}
+		for p := range part {
+			out[p] = struct{}{}
+		}
+	}
+	return out, nil
+}
+
+func loadDeletedPaths(file string) (map[types.ZimPath]struct{}, error) {
+	data, err := os.ReadFile(file)
+	if err != nil {
+		return nil, fmt.Errorf("read deleted file %s: %w", file, err)
+	}
+	out := map[types.ZimPath]struct{}{}
+	for i, line := range strings.Split(string(data), "\n") {
+		line = strings.TrimSpace(line)
+		if line == "" || strings.HasPrefix(line, "#") {
+			continue
+		}
+		p, err := urlrewrite.NormalizeURL(line)
+		if err != nil {
+			return nil, fmt.Errorf("deleted file %s:%d: invalid URL %q: %w", file, i+1, line, err)
+		}
+		out[p] = struct{}{}
+	}
+	return out, nil
 }
 
 func httpBlockOf(wr gowarc.WarcRecord) gowarc.HttpBlock {
@@ -360,6 +436,7 @@ func gatherAll(ctx context.Context, opts PipelineOptions) (*gatherResult, error)
 		language:     opts.Language,
 	}
 	var minDate, maxDate string
+	seenRecords := map[types.ZimPath]struct{}{}
 	for _, f := range files {
 		rd, err := gowarc.Open(f, gowarc.ReaderConfig{})
 		if err != nil {
@@ -407,6 +484,15 @@ func gatherAll(ctx context.Context, opts PipelineOptions) (*gatherResult, error)
 					rec.Close()
 					continue
 				}
+				if _, dead := opts.deleted[p]; dead {
+					rec.Close()
+					continue
+				}
+				if _, seen := seenRecords[p]; seen {
+					rec.Close()
+					continue
+				}
+				seenRecords[p] = struct{}{}
 				hdrs := headersOf(wr)
 				code := statusOf(wr)
 				if wr.Type() == gowarc.Revisit && code == 0 {
@@ -892,7 +978,7 @@ func discoverJSModules(sources map[types.ZimPath]jsSource, initial map[types.Zim
 
 func (w *spoolWriter) runPass(ctx context.Context, files []string, workers int, htmlPass bool, moduleSnapshot map[types.ZimPath]struct{}, jsCollect map[types.ZimPath]jsSource, opts RewriteOptions) error {
 	if workers <= 0 {
-		workers = 8
+		workers = max(1, runtime.NumCPU())
 	}
 	jobs := make(chan recordJob, workers*2)
 	results := make(chan recordResult, workers*2)
@@ -995,6 +1081,10 @@ func (w *spoolWriter) runPass(ctx context.Context, files []string, workers int, 
 					if strings.HasPrefix(u, "http://") || strings.HasPrefix(u, "https://") {
 						p, perr := urlrewrite.NormalizeURL(u)
 						if perr == nil {
+							if _, dead := opts.Deleted[p]; dead {
+								rec.Close()
+								continue
+							}
 							code := statusOf(wr)
 							if isProcessableStatus(code) && !isRedirectStatus(code) {
 								hdrs := headersOf(wr)
@@ -1091,13 +1181,26 @@ func BuildSpool(ctx context.Context, opts PipelineOptions) (*Manifest, error) {
 		return nil, fmt.Errorf("spool dir is required")
 	}
 	if opts.Workers <= 0 {
-		opts.Workers = 8
+		opts.Workers = max(1, runtime.NumCPU())
 	}
 	if len(opts.CharsetsToTry) == 0 {
 		opts.CharsetsToTry = []string{"UTF-8", "ISO-8859-1"}
 	}
 	if opts.ContentHeaderBytesLength == 0 {
 		opts.ContentHeaderBytesLength = 1024
+	}
+	if opts.DeletedFile != "" {
+		deleted, derr := loadDeletedPaths(opts.DeletedFile)
+		if derr != nil {
+			return nil, derr
+		}
+		opts.deleted = deleted
+	} else {
+		deleted, derr := loadDeletedFromInputs(opts.Inputs)
+		if derr != nil {
+			return nil, derr
+		}
+		opts.deleted = deleted
 	}
 	g, err := gatherAll(ctx, opts)
 	if err != nil {
@@ -1138,6 +1241,7 @@ func BuildSpool(ctx context.Context, opts PipelineOptions) (*Manifest, error) {
 		ContentHeaderBytesLength: opts.ContentHeaderBytesLength,
 		CustomCSS:                opts.CustomCSS,
 		NotifyModule:             sw.notify,
+		Deleted:                  opts.deleted,
 	}
 
 	log.Printf("rewrite: pass 1/3 html (%d expected paths)", len(g.expected))
